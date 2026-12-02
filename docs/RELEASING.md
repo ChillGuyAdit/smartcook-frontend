@@ -9,7 +9,7 @@ Semua rilis lewat `scripts/release.ps1`. Skrip membangun APK arm64 + arm32 (univ
 ## Sekali di tiap laptop
 
 1. `android/key.properties` + file kunci rilis (tidak di-commit).
-2. Helper Paramiko (`sc_ssh.py`, `sc_put.py`, `creds.json`) di `%LOCALAPPDATA%\Temp\sc-ssh\` atau set `SC_SSH_DIR`. Tidak ada OpenSSH di mesin ini.
+2. Helper Paramiko (`sc_ssh.py`, `sc_put.py`) di `tools/sc-ssh/` repo induk; login di `creds.json` (gitignored, contoh `creds.example.json`). Bisa diganti lewat `SC_SSH_DIR`. Tidak ada OpenSSH di mesin ini.
 3. Opsional `.release.env` (gitignored): `RELEASE_DIR=/root/smartcook-releases`.
 
 ## Jenis rilis

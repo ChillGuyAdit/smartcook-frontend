@@ -9,8 +9,8 @@
 # latest.json build (see AGENTS.md). Build always rises by exactly 1.
 #
 # No OpenSSH on this machine: uploads go through the Paramiko helpers
-# (sc_ssh.py / sc_put.py). Their folder defaults to %LOCALAPPDATA%\Temp\sc-ssh,
-# override with SC_SSH_DIR. Server paths live in .release.env (gitignored):
+# (sc_ssh.py / sc_put.py). They live in the superproject's tools\sc-ssh (login in
+# its gitignored creds.json), else %LOCALAPPDATA%\Temp\sc-ssh; override with SC_SSH_DIR. Server paths live in .release.env (gitignored):
 #   RELEASE_DIR=/root/smartcook-releases
 param(
     [ValidateSet('patch','minor','big','major')][string]$Type,
@@ -27,7 +27,9 @@ $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $Root
 $ReleaseCert = '7d237c7980ecaf14cb86e23b8a8d66ac16e5b2357231e4ac0e5d84c28a67ff64'
-$sshDir = if ($env:SC_SSH_DIR) { $env:SC_SSH_DIR } else { Join-Path $env:LOCALAPPDATA 'Temp\sc-ssh' }
+$sshDir = if ($env:SC_SSH_DIR) { $env:SC_SSH_DIR }
+          elseif (Test-Path (Join-Path $Root '..	ools\sc-ssh\sc_ssh.py')) { (Resolve-Path (Join-Path $Root '..	ools\sc-ssh')).Path }
+          else { Join-Path $env:LOCALAPPDATA 'Temp\sc-ssh' }
 $releaseDir = '/root/smartcook-releases'
 $envFile = Join-Path $Root '.release.env'
 if (Test-Path $envFile) {
