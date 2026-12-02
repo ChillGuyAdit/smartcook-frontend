@@ -167,6 +167,17 @@ abstract class Str {
   String get clearHistoryTitle;
   String get delete;
   String get askAnythingCooking;
+  List<String> get chefSuggestions;
+  String get chefIntro;
+  String get copiedLabel;
+  String get connectionLost;
+  String expiringSummary(int expired, int soon);
+  String get fridgeEmptyTitle;
+  String get fridgeEmptyBody;
+  String get addIngredientCta;
+  String get undo;
+  String get savingLabel;
+  String get clearSearch;
   String get typeMessage;
   String get searchFilter;
   String get maxCaloriesLabel;
@@ -641,6 +652,31 @@ class StrId implements Str {
   String get delete => 'Hapus';
   @override
   String get askAnythingCooking => 'Tanya apa saja tentang masak';
+  @override
+  List<String> get chefSuggestions => const ['Masak apa dari isi kulkasku?', 'Resep sarapan 15 menit', 'Menu rendah kalori untuk diet', 'Cara menyimpan sayur agar awet'];
+  @override
+  String get chefIntro => 'Halo! Aku SmartChef.';
+  @override
+  String get copiedLabel => 'Teks disalin';
+  @override
+  String get connectionLost => 'Koneksi terputus. Pesanmu dikembalikan ke kolom ketik.';
+  @override
+  String expiringSummary(int expired, int soon) => [
+    if (expired > 0) '$expired kedaluwarsa',
+    if (soon > 0) '$soon segera kedaluwarsa',
+  ].join(' · ');
+  @override
+  String get fridgeEmptyTitle => 'Kulkasmu masih kosong';
+  @override
+  String get fridgeEmptyBody => 'Tambahkan bahan agar SmartCook bisa menyarankan resep.';
+  @override
+  String get addIngredientCta => 'Tambah bahan';
+  @override
+  String get undo => 'Batalkan';
+  @override
+  String get savingLabel => 'Menyimpan...';
+  @override
+  String get clearSearch => 'Hapus pencarian';
   @override
   String get typeMessage => 'Ketik pesan...';
   @override
@@ -1319,6 +1355,31 @@ class StrEn implements Str {
   String get delete => 'Delete';
   @override
   String get askAnythingCooking => 'Ask anything about cooking';
+  @override
+  List<String> get chefSuggestions => const ['What can I cook from my fridge?', '15-minute breakfast ideas', 'Low-calorie dinner ideas', 'How do I keep vegetables fresh?'];
+  @override
+  String get chefIntro => 'Hi! I\'m SmartChef.';
+  @override
+  String get copiedLabel => 'Text copied';
+  @override
+  String get connectionLost => 'Connection lost. Your message is back in the text box.';
+  @override
+  String expiringSummary(int expired, int soon) => [
+    if (expired > 0) '$expired expired',
+    if (soon > 0) '$soon expiring soon',
+  ].join(' · ');
+  @override
+  String get fridgeEmptyTitle => 'Your fridge is empty';
+  @override
+  String get fridgeEmptyBody => 'Add ingredients so SmartCook can suggest recipes.';
+  @override
+  String get addIngredientCta => 'Add ingredient';
+  @override
+  String get undo => 'Undo';
+  @override
+  String get savingLabel => 'Saving...';
+  @override
+  String get clearSearch => 'Clear search';
   @override
   String get typeMessage => 'Type a message...';
   @override

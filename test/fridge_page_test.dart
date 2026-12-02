@@ -368,4 +368,41 @@ void flowTests() {
     expect(y('Gula'), lessThan(y('Beras')));
     expect(y('Beras'), lessThan(y('Tepung')), reason: 'no date goes last');
   });
+
+  testWidgets('empty fridge shows an add button, not "not found"',
+      (tester) async {
+    await tester.pumpWidget(_app(KulkasPage(loader: () async => _ok([]))));
+    await _settle(tester);
+    expect(find.text('Kulkasmu masih kosong'), findsOneWidget);
+    expect(find.textContaining('Bahan tidak ditemukan'), findsNothing);
+  });
+
+  testWidgets('summary counts expired and soon items and filters on tap',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester
+        .pumpWidget(_app(KulkasPage(loader: () async => _ok(_sampleItems))));
+    await _settle(tester);
+    expect(find.text('1 kedaluwarsa · 1 segera kedaluwarsa'), findsOneWidget);
+    await tester.tap(find.text('1 kedaluwarsa · 1 segera kedaluwarsa'));
+    await _settle(tester);
+    expect(find.text('Susu'), findsOneWidget);
+    expect(find.text('Beras'), findsNothing);
+  });
+
+  testWidgets('delete hides the item at once and Undo brings it back',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester
+        .pumpWidget(_app(KulkasPage(loader: () async => _ok(_sampleItems))));
+    await _settle(tester);
+    await tester.drag(find.text('Beras'), const Offset(-500, 0));
+    await _settle(tester);
+    expect(find.text('Beras'), findsNothing);
+    await tester.tap(find.text('Batalkan'));
+    await _settle(tester);
+    expect(find.text('Beras'), findsOneWidget);
+  });
 }

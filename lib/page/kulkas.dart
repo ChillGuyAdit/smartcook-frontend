@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:smartcook/service/api_service.dart';
 import 'package:smartcook/service/offline_cache_service.dart';
 import 'package:smartcook/service/offline_manager.dart';
@@ -24,6 +27,10 @@ class _KulkasPageState extends State<KulkasPage> {
   List<Map<String, dynamic>> _filteredItems = [];
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _qtyController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
+
+  /// Items removed on screen whose DELETE waits for the Undo window to pass.
+  final Map<String, Timer> _pendingDeletes = {};
   String _searchQuery = "";
   // Upper bound of the "maximum stock" filter. Starts at "no limit": a fixed
   // default (it used to be 500) silently hid every item with more in stock,
@@ -44,6 +51,12 @@ class _KulkasPageState extends State<KulkasPage> {
   void dispose() {
     _nameController.dispose();
     _qtyController.dispose();
+    _searchController.dispose();
+    // Leaving the page commits deletes that were still waiting for Undo.
+    for (final entry in _pendingDeletes.entries.toList()) {
+      entry.value.cancel();
+      _commitDelete(entry.key);
+    }
     super.dispose();
   }
 
@@ -170,6 +183,7 @@ class _KulkasPageState extends State<KulkasPage> {
   void _applyFilters() {
     setState(() {
       _filteredItems = _fridgeItems.where((item) {
+        if (_pendingDeletes.containsKey(item['id'])) return false;
         final matchSearch = item['name']
             .toString()
             .toLowerCase()
@@ -208,47 +222,21 @@ class _KulkasPageState extends State<KulkasPage> {
     });
   }
 
-  // Pop Up Notifikasi Cantik (Auto-close)
   void _showSuccessPopup(String message) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        Future.delayed(const Duration(milliseconds: 1500), () {
-          if (mounted) Navigator.of(context).pop();
-        });
-        return Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          elevation: 0,
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: context.floatShadow,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.check_circle,
-                    color: Color(0xFF4CAF50), size: 60),
-                const SizedBox(height: 15),
-                Text(
-                  message,
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: context.colors.textPrimary),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 2),
+      content: Row(
+        children: [
+          const Icon(Icons.check_circle_rounded, color: Color(0xFF81C784)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(message)),
+        ],
+      ),
+    ));
   }
 
   void _showDeleteConfirmation(dynamic id, String itemName) {
@@ -579,6 +567,7 @@ class _KulkasPageState extends State<KulkasPage> {
     _nameController.text = existingItem['name'].toString();
     _qtyController.text = _qtyText(existingItem['qty']);
     String unit = (existingItem['unit'] ?? 'pcs').toString();
+    bool saving = false;
     DateTime? expiry = existingItem['expiredDate'] is DateTime
         ? existingItem['expiredDate'] as DateTime
         : null;
@@ -586,6 +575,7 @@ class _KulkasPageState extends State<KulkasPage> {
     showModalBottomSheet(
       context: context,
       elevation: 5,
+      showDragHandle: true,
       isScrollControlled: true,
       backgroundColor: context.colors.surface,
       shape: const RoundedRectangleBorder(
@@ -595,10 +585,10 @@ class _KulkasPageState extends State<KulkasPage> {
         return SingleChildScrollView(
           child: Padding(
             padding: EdgeInsets.only(
-              top: 25,
+              top: 4,
               left: 20,
               right: 20,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 25,
+              bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 25,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -661,53 +651,76 @@ class _KulkasPageState extends State<KulkasPage> {
                 ),
                 const SizedBox(height: 25),
                 ElevatedButton(
-                  onPressed: () async {
-                    final typed = num.tryParse(
-                        _qtyController.text.trim().replaceAll(',', '.'));
-                    if (typed == null || typed < 0 || typed > 1000000) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(context.s.invalidQuantity)),
-                      );
-                      return;
-                    }
-                    final qty = typed;
-                    final res = await ApiService.put(
-                      '/api/fridge/$id',
-                      body: {
-                        'quantity': qty,
-                        'unit': unit,
-                        // null clears the date; a date is never invented.
-                        'expired_date': expiry?.toUtc().toIso8601String(),
-                      },
-                    );
-                    _nameController.clear();
-                    _qtyController.clear();
-                    if (!mounted) return;
-                    Navigator.of(context).pop();
-                    if (res.success) {
-                      await _loadFridge();
-                      _showSuccessPopup(currentStrings.ingredientUpdated);
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                            content:
-                                Text(res.message ?? context.s.updateFailed)),
-                      );
-                    }
-                  },
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final typed = num.tryParse(
+                              _qtyController.text.trim().replaceAll(',', '.'));
+                          if (typed == null || typed < 0 || typed > 1000000) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  behavior: SnackBarBehavior.floating,
+                                  content: Text(context.s.invalidQuantity)),
+                            );
+                            return;
+                          }
+                          setSheet(() => saving = true);
+                          final body = <String, dynamic>{
+                            'quantity': typed,
+                            'unit': unit,
+                            // null clears the date; a date is never invented.
+                            'expired_date': expiry?.toUtc().toIso8601String(),
+                          };
+                          final sheetNav = Navigator.of(sheetContext);
+                          if (OfflineManager.isOffline.value) {
+                            await OfflineCacheService.addPendingOperation(
+                                method: 'PUT',
+                                path: '/api/fridge/$id',
+                                body: body);
+                            if (!mounted) return;
+                            _applyLocalEdit(id, typed, unit, expiry);
+                            sheetNav.pop();
+                            _showSuccessPopup(currentStrings.ingredientUpdated);
+                            return;
+                          }
+                          final res = await ApiService.put('/api/fridge/$id',
+                              body: body);
+                          if (!mounted) return;
+                          if (res.success) {
+                            _applyLocalEdit(id, typed, unit, expiry);
+                            sheetNav.pop();
+                            _showSuccessPopup(currentStrings.ingredientUpdated);
+                            _loadFridge(silent: true);
+                          } else {
+                            setSheet(() => saving = false);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  behavior: SnackBarBehavior.floating,
+                                  content: Text(
+                                      res.message ?? context.s.updateFailed)),
+                            );
+                          }
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF1E1E1E),
                     minimumSize: const Size.fromHeight(55),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text(
-                    context.s.saveChanges,
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white),
-                  ),
+                  child: saving
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.4, color: Colors.white),
+                        )
+                      : Text(
+                          context.s.saveChanges,
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white),
+                        ),
                 )
               ],
             ),
@@ -717,42 +730,185 @@ class _KulkasPageState extends State<KulkasPage> {
     );
   }
 
-  Future<void> _deleteItem(dynamic id) async {
+  void _applyLocalEdit(dynamic id, num qty, String unit, DateTime? expiry) {
+    final i = _fridgeItems.indexWhere((e) => e['id'] == id);
+    if (i < 0) return;
+    setState(() {
+      _fridgeItems[i] = {
+        ..._fridgeItems[i],
+        'qty': qty,
+        'unit': unit,
+        'expiredDate': expiry,
+      };
+    });
+    _applyFilters();
+  }
+
+  void _deleteItem(dynamic id) {
+    final key = id?.toString();
+    if (key == null || _pendingDeletes.containsKey(key)) return;
+    final found = _fridgeItems.where((e) => e['id'] == key);
+    final name = found.isEmpty ? '' : found.first['name'].toString();
+    HapticFeedback.mediumImpact();
+    _pendingDeletes[key] = Timer(const Duration(seconds: 4), () {
+      _pendingDeletes.remove(key);
+      _commitDelete(key);
+    });
+    _applyFilters();
+
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 4),
+      content: Text(name.isEmpty
+          ? currentStrings.ingredientDeleted
+          : '${currentStrings.ingredientDeleted}: $name'),
+      action: SnackBarAction(
+        label: currentStrings.undo,
+        onPressed: () {
+          _pendingDeletes.remove(key)?.cancel();
+          if (mounted) _applyFilters();
+        },
+      ),
+    ));
+  }
+
+  Future<void> _commitDelete(String id) async {
+    void dropLocal() {
+      _fridgeItems.removeWhere((e) => e['id'] == id);
+      if (mounted) _applyFilters();
+    }
+
     if (OfflineManager.isOffline.value) {
-      // Hapus lokal dan antrikan operasi
-      setState(() {
-        _fridgeItems.removeWhere((e) => e['id'] == id);
-        _applyFilters();
-      });
+      dropLocal();
       await OfflineCacheService.addPendingOperation(
-        method: 'DELETE',
-        path: '/api/fridge/$id',
-      );
-      _showSuccessPopup(currentStrings.ingredientDeletedSync);
+          method: 'DELETE', path: '/api/fridge/$id');
       return;
     }
     final res = await ApiService.delete('/api/fridge/$id');
-    if (!mounted) return;
     if (res.success) {
-      await _loadFridge();
-      _showSuccessPopup(currentStrings.ingredientDeleted);
+      dropLocal();
+      if (mounted) _loadFridge(silent: true);
     } else if (OfflineManager.isOffline.value) {
-      // Fallback: anggap offline, hapus lokal & antrikan operasi
-      if (mounted)
-        setState(() {
-          _fridgeItems.removeWhere((e) => e['id'] == id);
-          _applyFilters();
-        });
+      dropLocal();
       await OfflineCacheService.addPendingOperation(
-        method: 'DELETE',
-        path: '/api/fridge/$id',
-      );
-      _showSuccessPopup(currentStrings.ingredientDeletedSync);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(res.message ?? context.s.deleteFailed)),
-      );
+          method: 'DELETE', path: '/api/fridge/$id');
+    } else if (mounted) {
+      // Put it back: the server still has it.
+      _applyFilters();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(res.message ?? context.s.deleteFailed),
+      ));
     }
+  }
+
+  Future<void> _openAddPage() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const TambahkanBahanPage()),
+    );
+    if (mounted) _loadFridge(silent: _fridgeItems.isNotEmpty);
+  }
+
+  Widget _buildSummary() {
+    var expired = 0, soon = 0;
+    for (final item in _fridgeItems) {
+      if (_pendingDeletes.containsKey(item['id'])) continue;
+      final exp = item['expiredDate'];
+      if (exp is! DateTime) continue;
+      final d = _getDaysDiff(exp);
+      if (d < 0) {
+        expired++;
+      } else if (d <= 3) {
+        soon++;
+      }
+    }
+    if (expired == 0 && soon == 0) return const SizedBox.shrink();
+    final target = expired > 0 ? 'Kadaluarsa' : '< 3 Hari';
+    final active = _expiredFilterOption == target;
+    final color = expired > 0 ? Colors.red : Colors.orange.shade800;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+      child: Material(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            _expiredFilterOption = active ? 'Semua' : target;
+            _applyFilters();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: color, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    context.s.expiringSummary(expired, soon),
+                    style: TextStyle(
+                        color: color,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13),
+                  ),
+                ),
+                Icon(
+                    active
+                        ? Icons.filter_alt_off_rounded
+                        : Icons.filter_alt_rounded,
+                    color: color,
+                    size: 18),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyFridge() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 40),
+      child: Column(
+        children: [
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(
+              color: _themeColors[0].withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child:
+                Icon(Icons.kitchen_rounded, size: 44, color: _themeColors[0]),
+          ),
+          const SizedBox(height: 16),
+          Text(context.s.fridgeEmptyTitle,
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: context.colors.textPrimary)),
+          const SizedBox(height: 6),
+          Text(context.s.fridgeEmptyBody,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: context.colors.textSecondary)),
+          const SizedBox(height: 18),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: _themeColors[0],
+              minimumSize: const Size(180, 48),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
+            onPressed: _openAddPage,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(context.s.addIngredientCta),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -761,16 +917,12 @@ class _KulkasPageState extends State<KulkasPage> {
 
     return Scaffold(
       backgroundColor: context.colors.background,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const TambahkanBahanPage()),
-          );
-          _loadFridge();
-        },
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openAddPage,
         backgroundColor: _themeColors[0],
-        child: const Icon(Icons.add),
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add_rounded),
+        label: Text(context.s.addIngredientCta),
       ),
       body: RefreshIndicator(
         onRefresh: () => _loadFridge(silent: true),
@@ -805,6 +957,8 @@ class _KulkasPageState extends State<KulkasPage> {
                           border: Border.all(color: context.colors.border),
                         ),
                         child: TextField(
+                          controller: _searchController,
+                          textInputAction: TextInputAction.search,
                           onChanged: (value) {
                             _searchQuery = value;
                             _applyFilters();
@@ -820,6 +974,19 @@ class _KulkasPageState extends State<KulkasPage> {
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
                             icon: Icon(Icons.search, color: _themeColors[0]),
+                            suffixIcon: _searchQuery.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: context.s.clearSearch,
+                                    icon: Icon(Icons.close_rounded,
+                                        size: 18,
+                                        color: context.colors.textSecondary),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      _searchQuery = '';
+                                      _applyFilters();
+                                    },
+                                  ),
                           ),
                         ),
                       ),
@@ -849,9 +1016,11 @@ class _KulkasPageState extends State<KulkasPage> {
               ),
             ),
 
+            SliverToBoxAdapter(child: _buildSummary()),
+
             // --- LIST BAHAN KULKAS ---
             SliverPadding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
               sliver: _loading
                   ? const SliverToBoxAdapter(
                       child: Center(
@@ -885,30 +1054,53 @@ class _KulkasPageState extends State<KulkasPage> {
                             ),
                           ),
                         )
-                      : _filteredItems.isEmpty
-                          ? SliverToBoxAdapter(
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(top: 50),
-                                  child: Text(
-                                    context.s.ingredientsNotFound,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                        color: context.colors.textSecondary,
-                                        fontSize: 16),
+                      : _fridgeItems.isEmpty
+                          ? SliverToBoxAdapter(child: _buildEmptyFridge())
+                          : _filteredItems.isEmpty
+                              ? SliverToBoxAdapter(
+                                  child: Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: 50),
+                                      child: Text(
+                                        context.s.ingredientsNotFound,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                            color: context.colors.textSecondary,
+                                            fontSize: 16),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : SliverList(
+                                  delegate: SliverChildBuilderDelegate(
+                                    (context, index) {
+                                      final item = _filteredItems[index];
+                                      return Dismissible(
+                                        key: ValueKey('fridge-${item['id']}'),
+                                        direction: DismissDirection.endToStart,
+                                        background: Container(
+                                          margin:
+                                              const EdgeInsets.only(bottom: 16),
+                                          padding:
+                                              const EdgeInsets.only(right: 24),
+                                          alignment: Alignment.centerRight,
+                                          decoration: BoxDecoration(
+                                            color: Colors.redAccent,
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                          ),
+                                          child: const Icon(
+                                              Icons.delete_outline_rounded,
+                                              color: Colors.white),
+                                        ),
+                                        onDismissed: (_) =>
+                                            _deleteItem(item['id']),
+                                        child: _buildFridgeListItem(item),
+                                      );
+                                    },
+                                    childCount: _filteredItems.length,
                                   ),
                                 ),
-                              ),
-                            )
-                          : SliverList(
-                              delegate: SliverChildBuilderDelegate(
-                                (context, index) {
-                                  final item = _filteredItems[index];
-                                  return _buildFridgeListItem(item);
-                                },
-                                childCount: _filteredItems.length,
-                              ),
-                            ),
             ),
           ],
         ),
@@ -1024,37 +1216,26 @@ class _KulkasPageState extends State<KulkasPage> {
             ),
           ),
           // Tombol Aksi Kanan (Edit & Delete)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GestureDetector(
-                onTap: () => _showEditForm(item['id']),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  margin: const EdgeInsets.only(right: 8),
-                  decoration: BoxDecoration(
-                      color: context.colors.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: context.colors.border)),
-                  child: Icon(Icons.edit_note_rounded,
-                      size: 20, color: context.colors.textPrimary),
-                ),
-              ),
-              GestureDetector(
-                onTap: () => _showDeleteConfirmation(item['id'], item['name']),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: dark
-                        ? Colors.red.withValues(alpha: 0.18)
-                        : Colors.red.shade50,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.delete_outline_rounded,
-                      size: 20, color: Colors.redAccent),
-                ),
-              ),
-            ],
+          IconButton(
+            tooltip: context.s.editFridgeIngredient,
+            onPressed: () => _showEditForm(item['id']),
+            icon: Icon(Icons.edit_note_rounded,
+                color: context.colors.textPrimary),
+            style: IconButton.styleFrom(
+              side: BorderSide(color: context.colors.border),
+            ),
+          ),
+          IconButton(
+            tooltip: context.s.delete,
+            onPressed: () =>
+                _showDeleteConfirmation(item['id'], item['name'].toString()),
+            icon: const Icon(Icons.delete_outline_rounded,
+                color: Colors.redAccent),
+            style: IconButton.styleFrom(
+              backgroundColor: dark
+                  ? Colors.red.withValues(alpha: 0.18)
+                  : Colors.red.shade50,
+            ),
           ),
         ],
       ),
