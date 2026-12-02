@@ -28,7 +28,7 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $Root
 $ReleaseCert = '7d237c7980ecaf14cb86e23b8a8d66ac16e5b2357231e4ac0e5d84c28a67ff64'
 $sshDir = if ($env:SC_SSH_DIR) { $env:SC_SSH_DIR }
-          elseif (Test-Path (Join-Path $Root '..	ools\sc-ssh\sc_ssh.py')) { (Resolve-Path (Join-Path $Root '..	ools\sc-ssh')).Path }
+          elseif (Test-Path (Join-Path $Root '..\tools\sc-ssh\sc_ssh.py')) { (Resolve-Path (Join-Path $Root '..\tools\sc-ssh')).Path }
           else { Join-Path $env:LOCALAPPDATA 'Temp\sc-ssh' }
 $releaseDir = '/root/smartcook-releases'
 $envFile = Join-Path $Root '.release.env'
