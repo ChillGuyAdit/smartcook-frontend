@@ -61,6 +61,16 @@ Dashboard utama yang menampilkan:
   - Masakan Dengan Nutrisi Seimbang
   - Ala-Ala Masakan Barat
 
+### 🥗 Info Gizi
+- Dibuka dari tombol **Info Gizi** di halaman detail resep (named route `/nutrition` dengan argumen `NutritionArgs`)
+- Data diambil dari `GET /api/recipes/:id`, diubah ke model `RecipeNutrition`, lalu ditampilkan dengan `FutureBuilder` (loading, success, error + coba lagi)
+- Menampilkan kalori per porsi, persentase terhadap kebutuhan harian 2000 kkal, komposisi energi protein/karbohidrat/lemak, serta tag cocok/kurang cocok
+
+### 📅 Rencana Masak Mingguan
+- Tombol **Tambah ke Rencana** di detail resep memilih hari, lalu menyimpan resep ke tabel SQLite `meal_plans`
+- Halaman `/meal-plan` (juga dari menu Profil) menampilkan rencana per hari, total kalori, centang selesai, dan geser untuk menghapus
+- Hari terakhir yang dipilih diingat dengan Shared Preferences; semua data tersedia tanpa internet
+
 ### 📴 Offline Support
 - Caching data resep untuk penggunaan offline
 - Sinkronisasi otomatis saat koneksi kembali online

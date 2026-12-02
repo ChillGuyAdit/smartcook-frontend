@@ -6,6 +6,11 @@ import 'package:smartcook/service/offline_cache_service.dart';
 import 'package:smartcook/service/offline_manager.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../models/meal_plan.dart';
+import '../service/local_database.dart';
+import 'meal_plan_page.dart';
+import 'nutrition_page.dart';
+
 import '../core/theme/app_theme_colors.dart';
 import '../core/theme/shadows.dart';
 import '../core/l10n/strings.dart';
@@ -503,6 +508,10 @@ class _MasakanPageState extends State<MasakanPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (widget.recipeId != null) ...[
+                      _buildActionRow(context),
+                      const SizedBox(height: 20),
+                    ],
                     Text(
                       context.s.ingredientsNeeded,
                       style: TextStyle(
@@ -758,6 +767,77 @@ class _MasakanPageState extends State<MasakanPage> {
         ),
       ),
     );
+  }
+
+  Widget _buildActionRow(BuildContext context) {
+    final s = context.s;
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            key: const ValueKey('open-nutrition'),
+            icon: const Icon(Icons.pie_chart_outline_rounded),
+            label: Text(s.nutritionInfo),
+            onPressed: () => Navigator.pushNamed(
+              context,
+              NutritionPage.routeName,
+              arguments: NutritionArgs(
+                recipeId: widget.recipeId!,
+                title: _displayTitle,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: OutlinedButton.icon(
+            key: const ValueKey('add-to-plan'),
+            icon: const Icon(Icons.event_note_rounded),
+            label: Text(s.addToPlan),
+            onPressed: _addToPlan,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _addToPlan() async {
+    final s = context.s;
+    final day = await showModalBottomSheet<int>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(s.pickDay,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            for (final d in MealPlanEntry.days)
+              ListTile(
+                title: Text(s.weekDays[d - 1]),
+                onTap: () => Navigator.pop(context, d),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (day == null || !mounted) return;
+    final added = await LocalDatabase.addMealPlan(MealPlanEntry(
+      day: day,
+      recipeId: widget.recipeId!,
+      title: _displayTitle,
+      imageUrl: _displayImage,
+      calories: int.tryParse(_displayCalories.split(' ').first) ?? 0,
+    ));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(added ? s.addedToPlan : s.alreadyInPlan),
+      action: SnackBarAction(
+        label: s.viewPlan,
+        onPressed: () => Navigator.pushNamed(context, MealPlanPage.routeName),
+      ),
+    ));
   }
 
   // Widget bantuan untuk membuat badge (waktu/kalori)

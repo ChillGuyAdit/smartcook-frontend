@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../models/meal_plan.dart';
+
 /// SQLite store for the offline copy of recipes and the fridge.
 ///
 /// Small preferences, tokens and the offline operation queue stay in
@@ -12,11 +14,12 @@ class LocalDatabase {
   LocalDatabase._();
 
   static const _dbName = 'smartcook_cache.db';
-  static const _dbVersion = 1;
+  static const _dbVersion = 2;
 
   static const tRecipes = 'recipes';
   static const tRecipeLists = 'recipe_lists';
   static const tFridge = 'fridge_items';
+  static const tMealPlans = 'meal_plans';
 
   static Database? _db;
   static Future<Database>? _opening;
@@ -57,10 +60,29 @@ class LocalDatabase {
             json TEXT NOT NULL,
             updated_at INTEGER NOT NULL
           )''');
+        await _createMealPlans(db);
+      },
+      onUpgrade: (db, oldVersion, _) async {
+        if (oldVersion < 2) await _createMealPlans(db);
       },
     );
     _db = db;
     return db;
+  }
+
+  static Future<void> _createMealPlans(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE $tMealPlans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        day INTEGER NOT NULL,
+        recipe_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        image_url TEXT NOT NULL DEFAULT '',
+        calories INTEGER NOT NULL DEFAULT 0,
+        done INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        UNIQUE (day, recipe_id)
+      )''');
   }
 
   @visibleForTesting
@@ -186,6 +208,41 @@ class LocalDatabase {
     return _decodeAll(rows);
   }
 
+  // ---------- meal plan ----------
+
+  /// Adds [entry]; returns false when the recipe is already on that day.
+  static Future<bool> addMealPlan(MealPlanEntry entry) async {
+    final db = await instance;
+    final row = entry.toMap()
+      ..remove('id')
+      ..['created_at'] = DateTime.now().millisecondsSinceEpoch;
+    final existing = await db.query(tMealPlans,
+        columns: ['id'],
+        where: 'day = ? AND recipe_id = ?',
+        whereArgs: [entry.day, entry.recipeId],
+        limit: 1);
+    if (existing.isNotEmpty) return false;
+    await db.insert(tMealPlans, row);
+    return true;
+  }
+
+  static Future<List<MealPlanEntry>> mealPlans() async {
+    final db = await instance;
+    final rows = await db.query(tMealPlans, orderBy: 'day, created_at');
+    return rows.map(MealPlanEntry.fromMap).toList();
+  }
+
+  static Future<void> setMealPlanDone(int id, bool done) async {
+    final db = await instance;
+    await db.update(tMealPlans, {'done': done ? 1 : 0},
+        where: 'id = ?', whereArgs: [id]);
+  }
+
+  static Future<void> deleteMealPlan(int id) async {
+    final db = await instance;
+    await db.delete(tMealPlans, where: 'id = ?', whereArgs: [id]);
+  }
+
   /// Wipes everything that belongs to the signed-in account.
   static Future<void> clearAll() async {
     final db = await instance;
@@ -193,6 +250,7 @@ class LocalDatabase {
       await txn.delete(tRecipeLists);
       await txn.delete(tRecipes);
       await txn.delete(tFridge);
+      await txn.delete(tMealPlans);
     });
   }
 

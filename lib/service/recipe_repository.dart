@@ -1,3 +1,4 @@
+import '../models/nutrition.dart';
 import '../models/recipe.dart';
 import 'api_service.dart';
 
@@ -18,6 +19,22 @@ class RecipeRepository {
       throw RecipeLoadException(res.message ?? 'Gagal memuat resep');
     }
     return parseRecipes(res.data);
+  }
+
+  static Future<RecipeNutrition> fetchNutrition(String recipeId) async {
+    final res = await ApiService.get('/api/recipes/$recipeId');
+    if (!res.success) {
+      throw RecipeLoadException(res.message ?? 'Gagal memuat info gizi');
+    }
+    return parseNutrition(res.data);
+  }
+
+  static RecipeNutrition parseNutrition(Object? data) {
+    final raw = data is Map && data['recipe'] is Map ? data['recipe'] : data;
+    if (raw is! Map) {
+      throw const RecipeLoadException('Format data gizi tidak dikenali');
+    }
+    return RecipeNutrition.fromJson(Map<String, dynamic>.from(raw));
   }
 
   static List<Recipe> parseRecipes(Object? data) {

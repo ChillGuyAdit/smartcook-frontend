@@ -3,6 +3,8 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:smartcook/page/meal_plan_page.dart';
+import 'package:smartcook/page/nutrition_page.dart';
 import 'package:flutter/services.dart';
 import 'package:smartcook/auth/signIn.dart';
 import 'package:smartcook/service/api_service.dart';
@@ -332,6 +334,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           routes: {
             '/': (context) => const splashscreen(),
             '/signin': (context) => const signin(),
+            MealPlanPage.routeName: (context) => const MealPlanPage(),
+          },
+          onGenerateRoute: (settings) {
+            if (settings.name == NutritionPage.routeName &&
+                settings.arguments is NutritionArgs) {
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (_) =>
+                    NutritionPage(args: settings.arguments as NutritionArgs),
+              );
+            }
+            return null;
           },
           // Wrapper global untuk menampilkan banner offline di seluruh aplikasi.
           builder: (context, child) {

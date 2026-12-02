@@ -175,6 +175,30 @@ abstract class Str {
   String get searchRecipes;
   String get recipesNotFound;
   String get recipesLoadFailed;
+  String get nutritionInfo;
+  String get nutritionLoadFailed;
+  String get nutritionPerServing;
+  String get macroBreakdown;
+  String get protein;
+  String get carbs;
+  String get fat;
+  String get dailyNeedShare;
+  String get nutriSuitableFor;
+  String get nutriNotSuitableFor;
+  String get noMacroData;
+  String get mealPlan;
+  String get mealPlanSubtitle;
+  String get addToPlan;
+  String get pickDay;
+  String get addedToPlan;
+  String get alreadyInPlan;
+  String get viewPlan;
+  String get mealPlanEmpty;
+  String get mealPlanLoadFailed;
+  String get removedFromPlan;
+  String get plannedCalories;
+  List<String> get weekDays;
+  String get kcalUnit;
   String get globalModeNote;
   String get recentSearches;
   String get searchFavorites;
@@ -633,6 +657,54 @@ class StrId implements Str {
   String get recipesNotFound => 'Resep tidak ditemukan 😥\nCoba ubah filter atau pencarianmu.';
   @override
   String get recipesLoadFailed => 'Resep belum bisa dimuat.\nPeriksa koneksi lalu coba lagi.';
+  @override
+  String get nutritionInfo => 'Info Gizi';
+  @override
+  String get nutritionLoadFailed => 'Info gizi belum bisa dimuat.\nPeriksa koneksi lalu coba lagi.';
+  @override
+  String get nutritionPerServing => 'Per porsi';
+  @override
+  String get macroBreakdown => 'Komposisi energi makro';
+  @override
+  String get protein => 'Protein';
+  @override
+  String get carbs => 'Karbohidrat';
+  @override
+  String get fat => 'Lemak';
+  @override
+  String get dailyNeedShare => 'dari kebutuhan harian 2000 kkal';
+  @override
+  String get nutriSuitableFor => 'Cocok untuk';
+  @override
+  String get nutriNotSuitableFor => 'Kurang cocok untuk';
+  @override
+  String get noMacroData => 'Data makro belum tersedia untuk resep ini.';
+  @override
+  String get mealPlan => 'Rencana Masak';
+  @override
+  String get mealPlanSubtitle => 'Jadwal masak mingguan yang tersimpan di perangkat';
+  @override
+  String get addToPlan => 'Tambah ke Rencana';
+  @override
+  String get pickDay => 'Masak hari apa?';
+  @override
+  String get addedToPlan => 'Ditambahkan ke rencana';
+  @override
+  String get alreadyInPlan => 'Resep ini sudah ada di hari itu';
+  @override
+  String get viewPlan => 'Lihat';
+  @override
+  String get mealPlanEmpty => 'Belum ada rencana di hari ini.\nTambahkan dari halaman resep.';
+  @override
+  String get mealPlanLoadFailed => 'Rencana belum bisa dibaca dari penyimpanan.';
+  @override
+  String get removedFromPlan => 'Dihapus dari rencana';
+  @override
+  String get plannedCalories => 'Total kalori hari ini';
+  @override
+  String get kcalUnit => 'kkal';
+  @override
+  List<String> get weekDays => const ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
   @override
   String get globalModeNote => 'Mode global: menampilkan resep yang sudah ada di database dari semua user (tetap disesuaikan alergi dan preferensimu).';
   @override
@@ -1263,6 +1335,54 @@ class StrEn implements Str {
   String get recipesNotFound => 'No recipes found 😥\nTry changing the filter or your search.';
   @override
   String get recipesLoadFailed => 'Couldn\'t load the recipes.\nCheck your connection and try again.';
+  @override
+  String get nutritionInfo => 'Nutrition Facts';
+  @override
+  String get nutritionLoadFailed => 'Couldn\'t load the nutrition facts.\nCheck your connection and try again.';
+  @override
+  String get nutritionPerServing => 'Per serving';
+  @override
+  String get macroBreakdown => 'Macronutrient energy split';
+  @override
+  String get protein => 'Protein';
+  @override
+  String get carbs => 'Carbohydrates';
+  @override
+  String get fat => 'Fat';
+  @override
+  String get dailyNeedShare => 'of a 2000 kcal daily need';
+  @override
+  String get nutriSuitableFor => 'Suitable for';
+  @override
+  String get nutriNotSuitableFor => 'Not suitable for';
+  @override
+  String get noMacroData => 'No macronutrient data for this recipe yet.';
+  @override
+  String get mealPlan => 'Cooking Plan';
+  @override
+  String get mealPlanSubtitle => 'Weekly cooking schedule saved on this device';
+  @override
+  String get addToPlan => 'Add to Plan';
+  @override
+  String get pickDay => 'Cook on which day?';
+  @override
+  String get addedToPlan => 'Added to the plan';
+  @override
+  String get alreadyInPlan => 'This recipe is already on that day';
+  @override
+  String get viewPlan => 'View';
+  @override
+  String get mealPlanEmpty => 'Nothing planned for this day.\nAdd one from a recipe page.';
+  @override
+  String get mealPlanLoadFailed => 'Couldn\'t read the plan from storage.';
+  @override
+  String get removedFromPlan => 'Removed from the plan';
+  @override
+  String get plannedCalories => 'Calories planned today';
+  @override
+  String get kcalUnit => 'kcal';
+  @override
+  List<String> get weekDays => const ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   @override
   String get globalModeNote => 'Global mode: shows recipes from all users in the database (still adjusted to your allergies and preferences).';
   @override

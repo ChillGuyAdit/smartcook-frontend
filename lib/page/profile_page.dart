@@ -17,6 +17,7 @@ import 'change_email_page.dart';
 import 'change_password_page.dart';
 import 'delete_account_page.dart';
 import 'faq_sheet.dart';
+import 'meal_plan_page.dart';
 import 'version_sheet.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -323,6 +324,13 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   const SizedBox(height: 8),
                   _SectionHeader(title: s.other),
+                  _SettingTile(
+                    icon: Icons.event_note_rounded,
+                    label: s.mealPlan,
+                    subtitle: s.mealPlanSubtitle,
+                    onTap: () =>
+                        Navigator.pushNamed(context, MealPlanPage.routeName),
+                  ),
                   _SettingTile(
                     icon: Icons.help_outline,
                     label: s.faq,
