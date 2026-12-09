@@ -1,3 +1,5 @@
+import 'package:smartcook/models/fridge_item.dart';
+import 'package:smartcook/service/fridge_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:smartcook/helper/color.dart';
 import 'package:smartcook/service/api_service.dart';
@@ -374,6 +376,17 @@ class _TambahkanBahanPageState extends State<TambahkanBahanPage> {
     }
   }
 
+  /// The picked ingredient as the FridgeItem model, then as request JSON.
+  Map<String, dynamic> _toFridgeJson(Map<String, dynamic> item) => FridgeItem(
+        id: null,
+        name: item['name'].toString(),
+        category: item['category']?.toString(),
+        quantity: FridgeItem.parseQuantity(item['quantity']),
+        unit: item['unit']?.toString(),
+        expiredDate: DateTime.tryParse(item['expired_date']?.toString() ?? '')
+            ?.toLocal(),
+      ).toJson();
+
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
@@ -642,14 +655,7 @@ class _TambahkanBahanPageState extends State<TambahkanBahanPage> {
         await OfflineCacheService.addPendingOperation(
           method: 'POST',
           path: '/api/fridge',
-          body: {
-            'ingredient_name': item['name'],
-            'category': item['category'],
-            'quantity': item['quantity'],
-            'unit': item['unit'],
-            if (item['expired_date'] != null)
-              'expired_date': item['expired_date'],
-          },
+          body: _toFridgeJson(item),
         );
       }
       if (!mounted) return;
@@ -667,18 +673,8 @@ class _TambahkanBahanPageState extends State<TambahkanBahanPage> {
     int merged = 0;
     String? lastError;
     for (final item in toSave) {
-      final res = await ApiService.post(
-        '/api/fridge',
-        body: {
-          'ingredient_name': item['name'],
-          'category': item['category'],
-          'quantity': item['quantity'],
-          'unit': item['unit'],
-          if (item['expired_date'] != null)
-            'expired_date': item['expired_date'],
-        },
-        useAuth: true,
-      );
+      // Create: Model -> JSON -> POST /api/fridge
+      final res = await const FridgeRepository().create(_toFridgeJson(item));
       if (res.success) {
         ok++;
         // The server answers 200 when the amount was added to an existing
@@ -689,14 +685,7 @@ class _TambahkanBahanPageState extends State<TambahkanBahanPage> {
         await OfflineCacheService.addPendingOperation(
           method: 'POST',
           path: '/api/fridge',
-          body: {
-            'ingredient_name': item['name'],
-            'category': item['category'],
-            'quantity': item['quantity'],
-            'unit': item['unit'],
-            if (item['expired_date'] != null)
-              'expired_date': item['expired_date'],
-          },
+          body: _toFridgeJson(item),
         );
       } else if (lastError == null && res.message != null) {
         lastError = res.message;

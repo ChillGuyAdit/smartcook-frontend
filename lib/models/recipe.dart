@@ -35,6 +35,18 @@ class Recipe {
     );
   }
 
+  /// Model -> JSON, in the shape the API uses.
+  Map<String, dynamic> toJson() => {
+        '_id': id,
+        'title': title,
+        'description': description,
+        'image_url': imageUrl,
+        'nutrition_info': {'calories': calories},
+        'prep_time': prepTime,
+        'cook_time': cookTime,
+        'popularity_count': popularity,
+      };
+
   static int _asInt(Object? value) {
     if (value is num) return value.toInt();
     return int.tryParse(value?.toString() ?? '') ?? 0;
