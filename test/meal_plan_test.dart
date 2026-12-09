@@ -98,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nasi Goreng'), findsOneWidget);
     expect(find.text('Soto'), findsNothing);
-    expect(find.text('Total kalori hari ini: 590 kkal'), findsOneWidget);
+    expect(find.text('Total kalori hari terpilih: 590 kkal'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('day-2')));
     await tester.pumpAndSettle();

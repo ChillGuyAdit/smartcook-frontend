@@ -602,6 +602,7 @@ class _KulkasPageState extends State<KulkasPage> {
     messenger.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
       duration: const Duration(seconds: 4),
+      persist: false, // tombol aksi tidak boleh membuatnya menetap
       content: Text(name.isEmpty
           ? currentStrings.ingredientDeleted
           : '${currentStrings.ingredientDeleted}: $name'),

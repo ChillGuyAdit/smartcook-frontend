@@ -727,11 +727,16 @@ class _homepageState extends State<homepage> with WidgetsBindingObserver {
             ],
 
             // --- RECOMMENDATION SECTION ---
-            Text(context.s.top5Recs,
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.textPrimary)),
+            // Selalu satu baris: huruf mengecil bila layar sempit.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(context.s.top5Recs,
+                  maxLines: 1,
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: context.colors.textPrimary)),
+            ),
             const SizedBox(height: 15),
 
             ...(_recommendations.map((r) {
@@ -836,7 +841,9 @@ class _homepageState extends State<homepage> with WidgetsBindingObserver {
                     imagePath: imageUrl == null ? 'image/soup.png' : '',
                     imageUrl: imageUrl,
                     color: activeColor,
-                    calories: null,
+                    calories: r['nutrition_info'] is Map
+                        ? '${(r['nutrition_info'] as Map)['calories'] ?? 0} Kal'
+                        : '0 Kal',
                     time: '${prep + cook}m',
                     onTap: id == null
                         ? null
@@ -965,7 +972,7 @@ class _homepageState extends State<homepage> with WidgetsBindingObserver {
                           color: Colors.white, size: 12),
                       const SizedBox(width: 4),
                       Text(
-                        calories ?? "210 Kal",
+                        calories ?? "0 Kal",
                         style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,

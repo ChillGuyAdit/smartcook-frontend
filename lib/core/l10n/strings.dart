@@ -736,7 +736,7 @@ class StrId implements Str {
   @override
   String get removedFromPlan => 'Dihapus dari rencana';
   @override
-  String get plannedCalories => 'Total kalori hari ini';
+  String get plannedCalories => 'Total kalori hari terpilih';
   @override
   String get kcalUnit => 'kkal';
   @override
@@ -1439,7 +1439,7 @@ class StrEn implements Str {
   @override
   String get removedFromPlan => 'Removed from the plan';
   @override
-  String get plannedCalories => 'Calories planned today';
+  String get plannedCalories => 'Calories planned for this day';
   @override
   String get kcalUnit => 'kcal';
   @override

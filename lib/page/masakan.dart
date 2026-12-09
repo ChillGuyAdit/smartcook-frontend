@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smartcook/service/api_service.dart';
 import 'package:smartcook/service/offline_cache_service.dart';
 import 'package:smartcook/service/offline_manager.dart';
@@ -738,12 +739,16 @@ class _MasakanPageState extends State<MasakanPage> {
                     const SizedBox(height: 20),
 
                     // REKOMENDASI MAKANAN (TAMBAHAN BARU)
-                    Text(
-                      context.s.moreRecs,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: context.colors.textPrimary,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        context.s.moreRecs,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: context.colors.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -833,9 +838,16 @@ class _MasakanPageState extends State<MasakanPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(added ? s.addedToPlan : s.alreadyInPlan),
+      persist: false, // tombol aksi tidak boleh membuatnya menetap
       action: SnackBarAction(
         label: s.viewPlan,
-        onPressed: () => Navigator.pushNamed(context, MealPlanPage.routeName),
+        onPressed: () async {
+          // Buka rencana pada hari yang baru saja dipilih.
+          final navigator = Navigator.of(context);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setInt(MealPlanPage.lastDayKey, day);
+          navigator.pushNamed(MealPlanPage.routeName);
+        },
       ),
     ));
   }
