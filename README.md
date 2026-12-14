@@ -342,7 +342,7 @@ Tim **SmartCook** yang membangun proyek ini:
 
 4. **Catatan akses API**
    - Server hanya memberi sesi kepada APK resmi yang tertanda tangan. Menjalankan dari kode sumber dengan `flutter run` akan menampilkan antarmuka, tetapi data resep dan kulkas dari server tidak akan dimuat.
-   - Untuk mencoba aplikasi dengan data lengkap, pasang APK resmi dari halaman rilis: https://github.com/ChillGuyAdit/smartcook-frontend/releases/tag/v1.4.0
+   - Untuk mencoba aplikasi dengan data lengkap, pasang APK resmi dari halaman rilis: https://github.com/Sadamdi/smartcook-frontend/releases/tag/v1.6.0
 
 5. **Run aplikasi**
    ```bash
