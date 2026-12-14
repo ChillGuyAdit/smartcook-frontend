@@ -1072,7 +1072,7 @@ class _KulkasPageState extends State<KulkasPage> {
       child: Row(
         children: [
           // Foto bahan (atau ikon bila belum ada). Ketuk untuk kamera/galeri.
-          _buildPhotoBox(item, isExpired, expiredIconBg),
+          Obx(() => _buildPhotoBox(item, isExpired, expiredIconBg)),
           const SizedBox(width: 16),
           // Info Bahan Tengah
           // Info Bahan Tengah
