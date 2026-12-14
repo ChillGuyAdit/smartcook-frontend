@@ -64,7 +64,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '700811312802',
     projectId: 'auth-48b22',
     storageBucket: 'auth-48b22.firebasestorage.app',
-    iosClientId: '700811312802-0png63i3bpj92qqaqjp0m50lpjt800cb.apps.googleusercontent.com',
+    iosClientId:
+        '700811312802-0png63i3bpj92qqaqjp0m50lpjt800cb.apps.googleusercontent.com',
     iosBundleId: 'com.example.smartcook',
   );
 
@@ -74,7 +75,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '700811312802',
     projectId: 'auth-48b22',
     storageBucket: 'auth-48b22.firebasestorage.app',
-    iosClientId: '700811312802-0png63i3bpj92qqaqjp0m50lpjt800cb.apps.googleusercontent.com',
+    iosClientId:
+        '700811312802-0png63i3bpj92qqaqjp0m50lpjt800cb.apps.googleusercontent.com',
     iosBundleId: 'com.example.smartcook',
   );
 

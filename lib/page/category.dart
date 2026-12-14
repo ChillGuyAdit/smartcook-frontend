@@ -77,7 +77,8 @@ class _CategoryPageState extends State<CategoryPage> {
   List<Recipe> _filter(List<Recipe> all) {
     final query = _searchQuery.toLowerCase();
     return all.where((r) {
-      final matchSearch = query.isEmpty || r.title.toLowerCase().contains(query);
+      final matchSearch =
+          query.isEmpty || r.title.toLowerCase().contains(query);
       return matchSearch &&
           r.calories <= _maxCalories &&
           r.totalMinutes <= _maxTime;
@@ -308,13 +309,13 @@ class _CategoryPageState extends State<CategoryPage> {
                             Opacity(
                               opacity: 1.0 - (0.2 * percent),
                               child: Text(
-                                context.s.categoryBlurb(_displayName(context).toLowerCase()),
+                                context.s.categoryBlurb(
+                                    _displayName(context).toLowerCase()),
                                 // Berubah menjadi 1 baris (terpotong "...") saat header mengecil
                                 maxLines: percent > 0.5 ? 1 : 3,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Colors.white
-                                      .withValues(alpha: 0.8),
+                                  color: Colors.white.withValues(alpha: 0.8),
                                   fontSize: 12 - (1 * percent),
                                 ),
                               ),
@@ -352,8 +353,7 @@ class _CategoryPageState extends State<CategoryPage> {
                         decoration: InputDecoration(
                           hintText: context.s.searchRecipes,
                           hintStyle: TextStyle(
-                              color: context.colors.textDisabled,
-                              fontSize: 14),
+                              color: context.colors.textDisabled, fontSize: 14),
                           border: InputBorder.none,
                           icon:
                               Icon(Icons.search, color: widget.themeColors[1]),
@@ -372,8 +372,7 @@ class _CategoryPageState extends State<CategoryPage> {
                         borderRadius: BorderRadius.circular(15),
                         boxShadow: [
                           BoxShadow(
-                            color: widget.themeColors[1]
-                                .withValues(alpha: 0.3),
+                            color: widget.themeColors[1].withValues(alpha: 0.3),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           )
@@ -437,8 +436,7 @@ class _CategoryPageState extends State<CategoryPage> {
                         child: Text(
                           context.s.recipesNotFound,
                           textAlign: TextAlign.center,
-                          style:
-                              TextStyle(color: context.colors.textSecondary),
+                          style: TextStyle(color: context.colors.textSecondary),
                         ),
                       ),
                     ),

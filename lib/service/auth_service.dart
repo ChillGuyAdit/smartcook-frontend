@@ -72,7 +72,8 @@ class AuthService {
       final firebaseUser = userCredential.user;
       if (firebaseUser == null) {
         // ignore: avoid_print
-        print('Google sign-in: Firebase user is null after credential sign-in.');
+        print(
+            'Google sign-in: Firebase user is null after credential sign-in.');
         return GoogleSignInResult(credential: userCredential);
       }
 

@@ -37,7 +37,6 @@ abstract class AppTheme {
       shadowColor: palette.shadow,
       splashColor: AppColors.primary.withValues(alpha: 0.08),
       highlightColor: AppColors.primary.withValues(alpha: 0.04),
-
       appBarTheme: AppBarTheme(
         backgroundColor: palette.background,
         foregroundColor: palette.textPrimary,
@@ -49,7 +48,6 @@ abstract class AppTheme {
           fontWeight: FontWeight.w600,
         ),
       ),
-
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -60,7 +58,6 @@ abstract class AppTheme {
           ),
         ),
       ),
-
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
@@ -70,15 +67,14 @@ abstract class AppTheme {
           ),
         ),
       ),
-
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: AppColors.primary),
       ),
-
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: palette.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: TextStyle(color: palette.textDisabled),
         labelStyle: TextStyle(color: palette.textSecondary),
         border: OutlineInputBorder(
@@ -102,7 +98,6 @@ abstract class AppTheme {
           borderSide: const BorderSide(color: AppColors.error, width: 1.6),
         ),
       ),
-
       cardTheme: CardThemeData(
         color: palette.surface,
         elevation: 0,
@@ -112,7 +107,6 @@ abstract class AppTheme {
           side: BorderSide(color: palette.border),
         ),
       ),
-
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: palette.surface,
         selectedItemColor: AppColors.primary,
@@ -120,23 +114,21 @@ abstract class AppTheme {
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
-
       dividerTheme: DividerThemeData(
         color: palette.divider,
         thickness: 1,
         space: 1,
       ),
-
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,
       ),
-
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isDark ? AppColors.surfaceVariantDark : AppColors.textPrimary,
-        contentTextStyle: TextStyle(color: isDark ? Colors.white : Colors.white),
+        backgroundColor:
+            isDark ? AppColors.surfaceVariantDark : AppColors.textPrimary,
+        contentTextStyle:
+            TextStyle(color: isDark ? Colors.white : Colors.white),
         behavior: SnackBarBehavior.floating,
       ),
-
       dialogTheme: DialogThemeData(
         backgroundColor: palette.surface,
         surfaceTintColor: Colors.transparent,
@@ -144,12 +136,10 @@ abstract class AppTheme {
           borderRadius: BorderRadius.circular(20),
         ),
       ),
-
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: palette.surface,
         surfaceTintColor: Colors.transparent,
       ),
-
       textTheme: TextTheme(
         headlineSmall: TextStyle(
           color: palette.textPrimary,
@@ -166,8 +156,10 @@ abstract class AppTheme {
           fontWeight: FontWeight.w600,
           fontSize: 16,
         ),
-        bodyLarge: TextStyle(color: palette.textPrimary, fontSize: 15, height: 1.4),
-        bodyMedium: TextStyle(color: palette.textSecondary, fontSize: 14, height: 1.4),
+        bodyLarge:
+            TextStyle(color: palette.textPrimary, fontSize: 15, height: 1.4),
+        bodyMedium:
+            TextStyle(color: palette.textSecondary, fontSize: 14, height: 1.4),
         bodySmall: TextStyle(color: palette.textSecondary, fontSize: 12),
         labelLarge: TextStyle(
           color: palette.textPrimary,
@@ -175,7 +167,6 @@ abstract class AppTheme {
           fontSize: 14,
         ),
       ),
-
       extensions: [palette],
     );
   }

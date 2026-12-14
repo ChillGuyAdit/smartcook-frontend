@@ -43,7 +43,8 @@ class SecureChannel {
 
   /// Build-time kill switch for development against a server without the key:
   /// --dart-define=SECURE_API=false
-  static const bool enabled = bool.fromEnvironment('SECURE_API', defaultValue: true);
+  static const bool enabled =
+      bool.fromEnvironment('SECURE_API', defaultValue: true);
 
   static const String _label = 'smartcook-api-v1';
 
@@ -106,7 +107,8 @@ class SecureChannel {
   /// liveness probe, and the developer log (it has its own envelope).
   static bool isExempt(String method, String path) {
     if (method == 'OPTIONS') return true;
-    if (method == 'GET' && (path.startsWith('/api/app/') || path == '/api/health')) {
+    if (method == 'GET' &&
+        (path.startsWith('/api/app/') || path == '/api/health')) {
       return true;
     }
     if (method == 'POST' && path == '/api/devlog/ingest') return true;
@@ -122,7 +124,8 @@ class SecureChannel {
   }
 
   // ---------------------------------------------------------------- base64
-  static String _b64u(List<int> bytes) => base64Url.encode(bytes).replaceAll('=', '');
+  static String _b64u(List<int> bytes) =>
+      base64Url.encode(bytes).replaceAll('=', '');
   static Uint8List _unb64u(String s) =>
       Uint8List.fromList(base64Url.decode(base64Url.normalize(s)));
   static Uint8List _randomBytes(int n) {
@@ -147,7 +150,8 @@ class SecureChannel {
     final ephPub = (await eph.extractPublicKey()).bytes;
     final shared = await _x25519.sharedSecretKey(
       keyPair: eph,
-      remotePublicKey: SimplePublicKey(_unb64u(keyB64), type: KeyPairType.x25519),
+      remotePublicKey:
+          SimplePublicKey(_unb64u(keyB64), type: KeyPairType.x25519),
     );
     final reqKey = await _hkdf().deriveKey(
       secretKey: shared,
@@ -266,7 +270,8 @@ class SecureChannel {
     final target = origin.replace(path: '/api/secure');
 
     for (var attempt = 0;; attempt++) {
-      final sealed = await seal(method: method, url: url, headers: headers, body: body);
+      final sealed =
+          await seal(method: method, url: url, headers: headers, body: body);
       final outerReq = http.Request('POST', target)
         ..headers['Content-Type'] = 'application/json'
         ..body = jsonEncode(sealed.envelope);
@@ -289,7 +294,8 @@ class SecureChannel {
       } catch (_) {}
 
       if (parsed is Map && parsed['v'] == 1 && parsed['c'] is String) {
-        final reply = await openResponse(Map<String, dynamic>.from(parsed), sealed);
+        final reply =
+            await openResponse(Map<String, dynamic>.from(parsed), sealed);
         return SecureOutcome(
           status: reply.status,
           headers: reply.headers,
@@ -317,21 +323,24 @@ class SecureChannel {
 }
 
 class SealedRequest {
-  SealedRequest({required this.envelope, required this.respKey, required this.reqNonce});
+  SealedRequest(
+      {required this.envelope, required this.respKey, required this.reqNonce});
   final Map<String, dynamic> envelope;
   final SecretKey respKey;
   final String reqNonce;
 }
 
 class SecureReply {
-  SecureReply({required this.status, required this.headers, required this.body});
+  SecureReply(
+      {required this.status, required this.headers, required this.body});
   final int status;
   final Map<String, String> headers;
   final String body;
 }
 
 class SecureOutcome {
-  SecureOutcome({required this.status, required this.headers, required this.stream});
+  SecureOutcome(
+      {required this.status, required this.headers, required this.stream});
   final int status;
   final Map<String, String> headers;
   final Stream<List<int>> stream;
@@ -400,7 +409,8 @@ class SecureDioInterceptor extends Interceptor {
     }
     try {
       final data = options.data;
-      final body = data == null ? null : (data is String ? data : jsonEncode(data));
+      final body =
+          data == null ? null : (data is String ? data : jsonEncode(data));
       final headers = <String, String>{
         for (final e in options.headers.entries) e.key: '${e.value}',
         if (body != null) 'Content-Type': 'application/json',
@@ -412,7 +422,8 @@ class SecureDioInterceptor extends Interceptor {
         headers: headers,
         body: body,
       );
-      final bytes = await out.stream.fold<List<int>>(<int>[], (a, b) => a..addAll(b));
+      final bytes =
+          await out.stream.fold<List<int>>(<int>[], (a, b) => a..addAll(b));
       final text = utf8.decode(bytes);
       Object? decoded;
       if (text.isNotEmpty) {

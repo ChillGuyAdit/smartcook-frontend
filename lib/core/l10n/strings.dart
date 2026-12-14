@@ -98,6 +98,7 @@ abstract class Str {
 
   /// "Versi kamu {from} → {to}". Keep the placeholders exactly like this.
   String get versionFromTo;
+
   /// "{percent} % selesai"
   String get updatePercentDone;
 
@@ -176,6 +177,16 @@ abstract class Str {
   String get fridgeEmptyBody;
   String get addIngredientCta;
   String get undo;
+  String get photoTitle;
+  String get takePhoto;
+  String get pickFromGallery;
+  String get removePhoto;
+  String get photoSaved;
+  String get photoRemoved;
+  String get photoDeniedCamera;
+  String get photoDeniedGallery;
+  String get photoNoCamera;
+  String get photoFailed;
   String get savingLabel;
   String get clearSearch;
   String get typeMessage;
@@ -380,7 +391,6 @@ abstract class Str {
   String saveFailedWith(Object? e);
   String lessThanDays(int n);
   String quantityOf(Object? name);
-
 }
 
 class StrId implements Str {
@@ -502,8 +512,7 @@ class StrId implements Str {
   @override
   String get updateNotOfficial => 'Build ini tidak resmi.';
   @override
-  String get updateDownloadOfficial =>
-      'Unduh versi terbaru dari sumber resmi.';
+  String get updateDownloadOfficial => 'Unduh versi terbaru dari sumber resmi.';
   @override
   String get updateExpired => 'Link unduhan sudah kedaluwarsa.';
   @override
@@ -603,19 +612,22 @@ class StrId implements Str {
   @override
   String get googleSignInFailed => 'Google sign-in gagal. Coba lagi.';
   @override
-  String get googleSignInIncomplete => 'Tidak bisa menyelesaikan masuk dengan Google. Coba lagi.';
+  String get googleSignInIncomplete =>
+      'Tidak bisa menyelesaikan masuk dengan Google. Coba lagi.';
   @override
   String get invalidResponse => 'Respons tidak valid';
   @override
   String get sessionNotFound => 'Sesi masuk tidak ditemukan';
   @override
-  String get forgotPasswordIntro => 'Jangan khawatir! Masukkan alamat email Anda. Dan kami akan\nmemberikan instruksi untuk mengatur ulang password';
+  String get forgotPasswordIntro =>
+      'Jangan khawatir! Masukkan alamat email Anda. Dan kami akan\nmemberikan instruksi untuk mengatur ulang password';
   @override
   String get setPassword => 'Atur Password';
   @override
   String get createNewPasswordTitle => 'Buat Password Baru';
   @override
-  String get googleEmailNote => 'Email kamu akan menggunakan email dari akun Google.';
+  String get googleEmailNote =>
+      'Email kamu akan menggunakan email dari akun Google.';
   @override
   String get createNewPassword => 'Buat password baru';
   @override
@@ -627,7 +639,8 @@ class StrId implements Str {
   @override
   String get successTitle => 'Berhasil!';
   @override
-  String get passwordChangedBody => 'Selamat Anda berhasil mengganti password baru Anda\nKlik lanjutkan untuk masuk';
+  String get passwordChangedBody =>
+      'Selamat Anda berhasil mengganti password baru Anda\nKlik lanjutkan untuk masuk';
   @override
   String get continueLabel => 'Lanjutkan';
   @override
@@ -645,7 +658,8 @@ class StrId implements Str {
   @override
   String get useEmailOtp => 'Pakai OTP email';
   @override
-  String get chefOffline => 'SmartChef tidak tersedia saat offline.\nSilakan sambungkan internet untuk melanjutkan.';
+  String get chefOffline =>
+      'SmartChef tidak tersedia saat offline.\nSilakan sambungkan internet untuk melanjutkan.';
   @override
   String get clearHistoryTitle => 'Hapus riwayat?';
   @override
@@ -653,26 +667,56 @@ class StrId implements Str {
   @override
   String get askAnythingCooking => 'Tanya apa saja tentang masak';
   @override
-  List<String> get chefSuggestions => const ['Masak apa dari isi kulkasku?', 'Resep sarapan 15 menit', 'Menu rendah kalori untuk diet', 'Cara menyimpan sayur agar awet'];
+  List<String> get chefSuggestions => const [
+        'Masak apa dari isi kulkasku?',
+        'Resep sarapan 15 menit',
+        'Menu rendah kalori untuk diet',
+        'Cara menyimpan sayur agar awet'
+      ];
   @override
   String get chefIntro => 'Halo! Aku SmartChef.';
   @override
   String get copiedLabel => 'Teks disalin';
   @override
-  String get connectionLost => 'Koneksi terputus. Pesanmu dikembalikan ke kolom ketik.';
+  String get connectionLost =>
+      'Koneksi terputus. Pesanmu dikembalikan ke kolom ketik.';
   @override
   String expiringSummary(int expired, int soon) => [
-    if (expired > 0) '$expired kedaluwarsa',
-    if (soon > 0) '$soon segera kedaluwarsa',
-  ].join(' · ');
+        if (expired > 0) '$expired kedaluwarsa',
+        if (soon > 0) '$soon segera kedaluwarsa',
+      ].join(' · ');
   @override
   String get fridgeEmptyTitle => 'Kulkasmu masih kosong';
   @override
-  String get fridgeEmptyBody => 'Tambahkan bahan agar SmartCook bisa menyarankan resep.';
+  String get fridgeEmptyBody =>
+      'Tambahkan bahan agar SmartCook bisa menyarankan resep.';
   @override
   String get addIngredientCta => 'Tambah bahan';
   @override
   String get undo => 'Batalkan';
+  @override
+  String get photoTitle => 'Foto bahan';
+  @override
+  String get takePhoto => 'Ambil foto dengan kamera';
+  @override
+  String get pickFromGallery => 'Pilih dari galeri';
+  @override
+  String get removePhoto => 'Hapus foto';
+  @override
+  String get photoSaved => 'Foto bahan disimpan';
+  @override
+  String get photoRemoved => 'Foto dihapus';
+  @override
+  String get photoDeniedCamera =>
+      'Izin kamera ditolak. Aktifkan izin kamera di pengaturan aplikasi, atau pilih foto dari galeri.';
+  @override
+  String get photoDeniedGallery =>
+      'Izin akses foto ditolak. Aktifkan izin di pengaturan aplikasi.';
+  @override
+  String get photoNoCamera =>
+      'Perangkat ini tidak memiliki kamera. Pilih foto dari galeri.';
+  @override
+  String get photoFailed => 'Foto tidak dapat disimpan. Coba lagi.';
   @override
   String get savingLabel => 'Menyimpan...';
   @override
@@ -690,13 +734,16 @@ class StrId implements Str {
   @override
   String get searchRecipes => 'Cari resep...';
   @override
-  String get recipesNotFound => 'Resep tidak ditemukan 😥\nCoba ubah filter atau pencarianmu.';
+  String get recipesNotFound =>
+      'Resep tidak ditemukan 😥\nCoba ubah filter atau pencarianmu.';
   @override
-  String get recipesLoadFailed => 'Resep belum bisa dimuat.\nPeriksa koneksi lalu coba lagi.';
+  String get recipesLoadFailed =>
+      'Resep belum bisa dimuat.\nPeriksa koneksi lalu coba lagi.';
   @override
   String get nutritionInfo => 'Info Gizi';
   @override
-  String get nutritionLoadFailed => 'Info gizi belum bisa dimuat.\nPeriksa koneksi lalu coba lagi.';
+  String get nutritionLoadFailed =>
+      'Info gizi belum bisa dimuat.\nPeriksa koneksi lalu coba lagi.';
   @override
   String get nutritionPerServing => 'Per porsi';
   @override
@@ -718,7 +765,8 @@ class StrId implements Str {
   @override
   String get mealPlan => 'Rencana Masak';
   @override
-  String get mealPlanSubtitle => 'Jadwal masak mingguan yang tersimpan di perangkat';
+  String get mealPlanSubtitle =>
+      'Jadwal masak mingguan yang tersimpan di perangkat';
   @override
   String get addToPlan => 'Tambah ke Rencana';
   @override
@@ -730,9 +778,11 @@ class StrId implements Str {
   @override
   String get viewPlan => 'Lihat';
   @override
-  String get mealPlanEmpty => 'Belum ada rencana di hari ini.\nTambahkan dari halaman resep.';
+  String get mealPlanEmpty =>
+      'Belum ada rencana di hari ini.\nTambahkan dari halaman resep.';
   @override
-  String get mealPlanLoadFailed => 'Rencana belum bisa dibaca dari penyimpanan.';
+  String get mealPlanLoadFailed =>
+      'Rencana belum bisa dibaca dari penyimpanan.';
   @override
   String get removedFromPlan => 'Dihapus dari rencana';
   @override
@@ -740,9 +790,11 @@ class StrId implements Str {
   @override
   String get kcalUnit => 'kkal';
   @override
-  List<String> get weekDays => const ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+  List<String> get weekDays =>
+      const ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
   @override
-  String get globalModeNote => 'Mode global: menampilkan resep yang sudah ada di database dari semua user (tetap disesuaikan alergi dan preferensimu).';
+  String get globalModeNote =>
+      'Mode global: menampilkan resep yang sudah ada di database dari semua user (tetap disesuaikan alergi dan preferensimu).';
   @override
   String get recentSearches => 'Pencarian terbaru';
   @override
@@ -764,7 +816,8 @@ class StrId implements Str {
   @override
   String get fridgeQuestion => 'Apa saja isi kulkas mu?';
   @override
-  String get findByIngredients => 'Temukan berbagai resep makanan berdasarkan bahan yang kamu miliki';
+  String get findByIngredients =>
+      'Temukan berbagai resep makanan berdasarkan bahan yang kamu miliki';
   @override
   String get addIngredients => 'Tambahkan Bahan';
   @override
@@ -812,11 +865,13 @@ class StrId implements Str {
   @override
   String get searchFridge => 'Cari bahan di kulkas...';
   @override
-  String get ingredientsNotFound => 'Bahan tidak ditemukan 😥\nCoba ubah filter atau tambahkan bahan.';
+  String get ingredientsNotFound =>
+      'Bahan tidak ditemukan 😥\nCoba ubah filter atau tambahkan bahan.';
   @override
   String get yourFridge => 'Isi Kulkasmu';
   @override
-  String get fridgeIntro => 'Cek dan kelola persediaan bahan masakan yang ada di dalam kulkasmu dengan mudah.';
+  String get fridgeIntro =>
+      'Cek dan kelola persediaan bahan masakan yang ada di dalam kulkasmu dengan mudah.';
   @override
   String get favSyncLater => 'Perubahan favorit akan disinkron saat online';
   @override
@@ -840,15 +895,18 @@ class StrId implements Str {
   @override
   String get moreRecs => 'Rekomendasi Lainnya';
   @override
-  String get suitableFor => 'Cocok Untuk Diet, Diabetes, rendah gula, tinggi serat';
+  String get suitableFor =>
+      'Cocok Untuk Diet, Diabetes, rendah gula, tinggi serat';
   @override
-  String get favoritesOffline => 'Tidak bisa mengambil favorit dari server (offline)';
+  String get favoritesOffline =>
+      'Tidak bisa mengambil favorit dari server (offline)';
   @override
   String get savedTitle => 'Disimpan';
   @override
   String get noSavedRecipes => 'Belum ada resep yang disimpan';
   @override
-  String get searchOrTypeIngredient => 'Cari atau ketik nama bahan baru (mis. \"Daun bawang\")';
+  String get searchOrTypeIngredient =>
+      'Cari atau ketik nama bahan baru (mis. \"Daun bawang\")';
   @override
   String get add => 'Tambah';
   @override
@@ -864,13 +922,16 @@ class StrId implements Str {
   @override
   String get invalidCategory => 'Kategori tidak valid';
   @override
-  String get ingredientAlreadyListed => 'Bahan sudah ada di daftar kategori ini';
+  String get ingredientAlreadyListed =>
+      'Bahan sudah ada di daftar kategori ini';
   @override
-  String get nothingSentToFridge => 'Tidak ada bahan yang dikirim ke kulkas. Perubahan daftar tersimpan.';
+  String get nothingSentToFridge =>
+      'Tidak ada bahan yang dikirim ke kulkas. Perubahan daftar tersimpan.';
   @override
   String get done => 'Selesai';
   @override
-  String get deleteAccountWarning => 'Akun dan seluruh isinya (kulkas, resep favorit, riwayat chat) akan dihapus permanen dan tidak dapat dipulihkan.';
+  String get deleteAccountWarning =>
+      'Akun dan seluruh isinya (kulkas, resep favorit, riwayat chat) akan dihapus permanen dan tidak dapat dipulihkan.';
   @override
   String get sendCodeFailed => 'Gagal mengirim kode';
   @override
@@ -892,7 +953,8 @@ class StrId implements Str {
   @override
   String get otpVerifyFailed => 'Verifikasi OTP gagal';
   @override
-  String get otpVerifiedNewPassword => 'OTP terverifikasi. Silakan buat password baru.';
+  String get otpVerifiedNewPassword =>
+      'OTP terverifikasi. Silakan buat password baru.';
   @override
   String get resendOtpFailed => 'Gagal mengirim ulang OTP';
   @override
@@ -960,7 +1022,8 @@ class StrId implements Str {
   @override
   String get restrictionLeftLabel => 'Sisa waktu sampai dibuka kembali';
   @override
-  String get restrictionNoEnd => 'Berlaku sampai dicabut oleh pengelola layanan.';
+  String get restrictionNoEnd =>
+      'Berlaku sampai dicabut oleh pengelola layanan.';
   @override
   String get accountSwitchHint =>
       'Hanya akun ini yang ditangguhkan. Kamu bisa keluar lalu masuk dengan akun lain.';
@@ -972,7 +1035,8 @@ class StrId implements Str {
   @override
   String get soonestExpiry => 'Segera kadaluarsa';
   @override
-  String mergedIntoExisting(int n) => '$n bahan digabung ke stok yang sudah ada.';
+  String mergedIntoExisting(int n) =>
+      '$n bahan digabung ke stok yang sudah ada.';
   @override
   String get unitLabel => 'Satuan';
   @override
@@ -984,15 +1048,18 @@ class StrId implements Str {
   @override
   String get backOnline => 'Koneksi kembali online';
   @override
-  String get offlineBanner => 'Anda sedang offline. Beberapa fitur mungkin terbatas.';
+  String get offlineBanner =>
+      'Anda sedang offline. Beberapa fitur mungkin terbatas.';
   @override
   String get noExpiryDate => 'Tanpa tanggal kadaluarsa';
   @override
   String get invalidQuantity => 'Isi jumlah dengan angka, misalnya 2 atau 0,5.';
   @override
-  String get fridgeLoadFailed => 'Kulkas belum bisa dimuat.\nPeriksa koneksi lalu coba lagi.';
+  String get fridgeLoadFailed =>
+      'Kulkas belum bisa dimuat.\nPeriksa koneksi lalu coba lagi.';
   @override
-  String get ingredientDeletedSync => 'Bahan dihapus (akan disinkron saat online)';
+  String get ingredientDeletedSync =>
+      'Bahan dihapus (akan disinkron saat online)';
   @override
   String get ingredientDeleted => 'Bahan berhasil dihapus!';
   @override
@@ -1026,7 +1093,8 @@ class StrId implements Str {
   @override
   String otpExpiresInClock(String t) => '⏰ OTP akan expired dalam $t';
   @override
-  String googleSignInFailedDetail(String e) => 'Google sign-in gagal. Coba lagi. ($e)';
+  String googleSignInFailedDetail(String e) =>
+      'Google sign-in gagal. Coba lagi. ($e)';
   @override
   String navigateFailed(String e) => 'Gagal navigasi: $e';
   @override
@@ -1044,23 +1112,29 @@ class StrId implements Str {
   @override
   String minutesSpaced(Object? n) => ' $n menit';
   @override
-  String categoryBlurb(String name) => 'Kumpulan resep terbaik untuk kategori $name.';
+  String categoryBlurb(String name) =>
+      'Kumpulan resep terbaik untuk kategori $name.';
   @override
   String greeting(String name) => 'Hallo, $name! ';
   @override
-  String deleteIngredientBody(String name) => 'Yakin ingin menghapus \'$name\' dari kulkasmu?';
+  String deleteIngredientBody(String name) =>
+      'Yakin ingin menghapus \'$name\' dari kulkasmu?';
   @override
   String stockLabel(Object? n) => 'Stok: $n';
   @override
-  String ingredientsAddedToFridge(Object? n) => '$n bahan ditambahkan ke kulkas';
+  String ingredientsAddedToFridge(Object? n) =>
+      '$n bahan ditambahkan ke kulkas';
   @override
   String noResultsFor(String q) => 'Tidak ada hasil untuk "$q"';
   @override
-  String newIngredientNote(String name, String category) => 'Bahan baru: "$name" akan disimpan sebagai $category.';
+  String newIngredientNote(String name, String category) =>
+      'Bahan baru: "$name" akan disimpan sebagai $category.';
   @override
-  String willSaveWhenOnline(Object? n) => '$n bahan akan disimpan ke kulkas saat online';
+  String willSaveWhenOnline(Object? n) =>
+      '$n bahan akan disimpan ke kulkas saat online';
   @override
-  String savedNOfM(Object? ok, Object? n) => '$ok dari $n bahan berhasil disimpan.';
+  String savedNOfM(Object? ok, Object? n) =>
+      '$ok dari $n bahan berhasil disimpan.';
   @override
   String processedToFridge(Object? n) => '$n bahan diproses ke kulkas';
   @override
@@ -1068,7 +1142,8 @@ class StrId implements Str {
   @override
   String sendOtpIn(Object? s) => 'Kirim OTP (${s}s)';
   @override
-  String otpValidAbout(String base, Object? minutes) => '$base Kode berlaku sekitar $minutes menit.';
+  String otpValidAbout(String base, Object? minutes) =>
+      '$base Kode berlaku sekitar $minutes menit.';
   @override
   String safeForAllergy(Object? x) => 'Aman untuk alergi: $x';
   @override
@@ -1083,7 +1158,6 @@ class StrId implements Str {
   String lessThanDays(int n) => '< $n Hari';
   @override
   String quantityOf(Object? name) => 'Jumlah $name';
-
 }
 
 class StrEn implements Str {
@@ -1282,7 +1356,8 @@ class StrEn implements Str {
   @override
   String get otpExpired => 'The OTP code has expired. Please resend it.';
   @override
-  String get otpValidNote => 'The code is valid for 10 minutes after it is e-mailed';
+  String get otpValidNote =>
+      'The code is valid for 10 minutes after it is e-mailed';
   @override
   String get otpResent => 'A new OTP code has been sent';
   @override
@@ -1306,19 +1381,22 @@ class StrEn implements Str {
   @override
   String get googleSignInFailed => 'Google sign-in failed. Please try again.';
   @override
-  String get googleSignInIncomplete => 'Couldn\'t complete sign-in with Google. Please try again.';
+  String get googleSignInIncomplete =>
+      'Couldn\'t complete sign-in with Google. Please try again.';
   @override
   String get invalidResponse => 'Invalid response';
   @override
   String get sessionNotFound => 'Sign-in session not found';
   @override
-  String get forgotPasswordIntro => 'Don\'t worry! Enter your email address and we\'ll\nsend you instructions to reset your password';
+  String get forgotPasswordIntro =>
+      'Don\'t worry! Enter your email address and we\'ll\nsend you instructions to reset your password';
   @override
   String get setPassword => 'Set password';
   @override
   String get createNewPasswordTitle => 'Create a new password';
   @override
-  String get googleEmailNote => 'Your email will be the one from your Google account.';
+  String get googleEmailNote =>
+      'Your email will be the one from your Google account.';
   @override
   String get createNewPassword => 'Create new password';
   @override
@@ -1330,7 +1408,8 @@ class StrEn implements Str {
   @override
   String get successTitle => 'Success!';
   @override
-  String get passwordChangedBody => 'You have successfully changed your password.\nTap continue to sign in';
+  String get passwordChangedBody =>
+      'You have successfully changed your password.\nTap continue to sign in';
   @override
   String get continueLabel => 'Continue';
   @override
@@ -1348,7 +1427,8 @@ class StrEn implements Str {
   @override
   String get useEmailOtp => 'Use email OTP';
   @override
-  String get chefOffline => 'SmartChef isn\'t available offline.\nPlease connect to the internet to continue.';
+  String get chefOffline =>
+      'SmartChef isn\'t available offline.\nPlease connect to the internet to continue.';
   @override
   String get clearHistoryTitle => 'Clear history?';
   @override
@@ -1356,26 +1436,56 @@ class StrEn implements Str {
   @override
   String get askAnythingCooking => 'Ask anything about cooking';
   @override
-  List<String> get chefSuggestions => const ['What can I cook from my fridge?', '15-minute breakfast ideas', 'Low-calorie dinner ideas', 'How do I keep vegetables fresh?'];
+  List<String> get chefSuggestions => const [
+        'What can I cook from my fridge?',
+        '15-minute breakfast ideas',
+        'Low-calorie dinner ideas',
+        'How do I keep vegetables fresh?'
+      ];
   @override
   String get chefIntro => 'Hi! I\'m SmartChef.';
   @override
   String get copiedLabel => 'Text copied';
   @override
-  String get connectionLost => 'Connection lost. Your message is back in the text box.';
+  String get connectionLost =>
+      'Connection lost. Your message is back in the text box.';
   @override
   String expiringSummary(int expired, int soon) => [
-    if (expired > 0) '$expired expired',
-    if (soon > 0) '$soon expiring soon',
-  ].join(' · ');
+        if (expired > 0) '$expired expired',
+        if (soon > 0) '$soon expiring soon',
+      ].join(' · ');
   @override
   String get fridgeEmptyTitle => 'Your fridge is empty';
   @override
-  String get fridgeEmptyBody => 'Add ingredients so SmartCook can suggest recipes.';
+  String get fridgeEmptyBody =>
+      'Add ingredients so SmartCook can suggest recipes.';
   @override
   String get addIngredientCta => 'Add ingredient';
   @override
   String get undo => 'Undo';
+  @override
+  String get photoTitle => 'Ingredient photo';
+  @override
+  String get takePhoto => 'Take a photo';
+  @override
+  String get pickFromGallery => 'Choose from gallery';
+  @override
+  String get removePhoto => 'Remove photo';
+  @override
+  String get photoSaved => 'Photo saved';
+  @override
+  String get photoRemoved => 'Photo removed';
+  @override
+  String get photoDeniedCamera =>
+      'Camera permission was denied. Turn it on in the app settings, or choose a photo from the gallery.';
+  @override
+  String get photoDeniedGallery =>
+      'Photo access was denied. Turn it on in the app settings.';
+  @override
+  String get photoNoCamera =>
+      'This device has no camera. Choose a photo from the gallery.';
+  @override
+  String get photoFailed => 'The photo could not be saved. Please try again.';
   @override
   String get savingLabel => 'Saving...';
   @override
@@ -1393,13 +1503,16 @@ class StrEn implements Str {
   @override
   String get searchRecipes => 'Search recipes...';
   @override
-  String get recipesNotFound => 'No recipes found 😥\nTry changing the filter or your search.';
+  String get recipesNotFound =>
+      'No recipes found 😥\nTry changing the filter or your search.';
   @override
-  String get recipesLoadFailed => 'Couldn\'t load the recipes.\nCheck your connection and try again.';
+  String get recipesLoadFailed =>
+      'Couldn\'t load the recipes.\nCheck your connection and try again.';
   @override
   String get nutritionInfo => 'Nutrition Facts';
   @override
-  String get nutritionLoadFailed => 'Couldn\'t load the nutrition facts.\nCheck your connection and try again.';
+  String get nutritionLoadFailed =>
+      'Couldn\'t load the nutrition facts.\nCheck your connection and try again.';
   @override
   String get nutritionPerServing => 'Per serving';
   @override
@@ -1433,7 +1546,8 @@ class StrEn implements Str {
   @override
   String get viewPlan => 'View';
   @override
-  String get mealPlanEmpty => 'Nothing planned for this day.\nAdd one from a recipe page.';
+  String get mealPlanEmpty =>
+      'Nothing planned for this day.\nAdd one from a recipe page.';
   @override
   String get mealPlanLoadFailed => 'Couldn\'t read the plan from storage.';
   @override
@@ -1443,9 +1557,11 @@ class StrEn implements Str {
   @override
   String get kcalUnit => 'kcal';
   @override
-  List<String> get weekDays => const ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  List<String> get weekDays =>
+      const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   @override
-  String get globalModeNote => 'Global mode: shows recipes from all users in the database (still adjusted to your allergies and preferences).';
+  String get globalModeNote =>
+      'Global mode: shows recipes from all users in the database (still adjusted to your allergies and preferences).';
   @override
   String get recentSearches => 'Recent searches';
   @override
@@ -1467,7 +1583,8 @@ class StrEn implements Str {
   @override
   String get fridgeQuestion => 'What\'s in your fridge?';
   @override
-  String get findByIngredients => 'Find recipes based on the ingredients you have';
+  String get findByIngredients =>
+      'Find recipes based on the ingredients you have';
   @override
   String get addIngredients => 'Add ingredients';
   @override
@@ -1515,11 +1632,13 @@ class StrEn implements Str {
   @override
   String get searchFridge => 'Search ingredients in the fridge...';
   @override
-  String get ingredientsNotFound => 'No ingredients found 😥\nTry changing the filter or add an ingredient.';
+  String get ingredientsNotFound =>
+      'No ingredients found 😥\nTry changing the filter or add an ingredient.';
   @override
   String get yourFridge => 'Your fridge';
   @override
-  String get fridgeIntro => 'Easily check and manage the cooking ingredients in your fridge.';
+  String get fridgeIntro =>
+      'Easily check and manage the cooking ingredients in your fridge.';
   @override
   String get favSyncLater => 'Favourite changes will sync when you\'re online';
   @override
@@ -1543,7 +1662,8 @@ class StrEn implements Str {
   @override
   String get moreRecs => 'More recommendations';
   @override
-  String get suitableFor => 'Suitable for diet, diabetes, low sugar, high fibre';
+  String get suitableFor =>
+      'Suitable for diet, diabetes, low sugar, high fibre';
   @override
   String get favoritesOffline => 'Can\'t load favourites right now (offline)';
   @override
@@ -1551,7 +1671,8 @@ class StrEn implements Str {
   @override
   String get noSavedRecipes => 'No saved recipes yet';
   @override
-  String get searchOrTypeIngredient => 'Search or type a new ingredient (e.g. \"Spring onion\")';
+  String get searchOrTypeIngredient =>
+      'Search or type a new ingredient (e.g. \"Spring onion\")';
   @override
   String get add => 'Add';
   @override
@@ -1567,13 +1688,16 @@ class StrEn implements Str {
   @override
   String get invalidCategory => 'Invalid category';
   @override
-  String get ingredientAlreadyListed => 'This ingredient is already in this category';
+  String get ingredientAlreadyListed =>
+      'This ingredient is already in this category';
   @override
-  String get nothingSentToFridge => 'Nothing was sent to the fridge. Your list changes were saved.';
+  String get nothingSentToFridge =>
+      'Nothing was sent to the fridge. Your list changes were saved.';
   @override
   String get done => 'Done';
   @override
-  String get deleteAccountWarning => 'Your account and everything in it (fridge, favourite recipes, chat history) will be permanently deleted and can\'t be recovered.';
+  String get deleteAccountWarning =>
+      'Your account and everything in it (fridge, favourite recipes, chat history) will be permanently deleted and can\'t be recovered.';
   @override
   String get sendCodeFailed => 'Couldn\'t send the code';
   @override
@@ -1595,7 +1719,8 @@ class StrEn implements Str {
   @override
   String get otpVerifyFailed => 'OTP verification failed';
   @override
-  String get otpVerifiedNewPassword => 'OTP verified. Please create a new password.';
+  String get otpVerifiedNewPassword =>
+      'OTP verified. Please create a new password.';
   @override
   String get resendOtpFailed => 'Couldn\'t resend the OTP';
   @override
@@ -1663,7 +1788,8 @@ class StrEn implements Str {
   @override
   String get restrictionLeftLabel => 'Time left until access is restored';
   @override
-  String get restrictionNoEnd => 'Stays in place until the service owner lifts it.';
+  String get restrictionNoEnd =>
+      'Stays in place until the service owner lifts it.';
   @override
   String get accountSwitchHint =>
       'Only this account is suspended. You can sign out and sign in with another account.';
@@ -1675,7 +1801,9 @@ class StrEn implements Str {
   @override
   String get soonestExpiry => 'Expiring soon';
   @override
-  String mergedIntoExisting(int n) => n == 1 ? '1 item added to existing stock.' : '$n items added to existing stock.';
+  String mergedIntoExisting(int n) => n == 1
+      ? '1 item added to existing stock.'
+      : '$n items added to existing stock.';
   @override
   String get unitLabel => 'Unit';
   @override
@@ -1691,11 +1819,14 @@ class StrEn implements Str {
   @override
   String get noExpiryDate => 'No expiry date';
   @override
-  String get invalidQuantity => 'Enter the quantity as a number, for example 2 or 0.5.';
+  String get invalidQuantity =>
+      'Enter the quantity as a number, for example 2 or 0.5.';
   @override
-  String get fridgeLoadFailed => 'Couldn\'t load your fridge.\nCheck your connection and try again.';
+  String get fridgeLoadFailed =>
+      'Couldn\'t load your fridge.\nCheck your connection and try again.';
   @override
-  String get ingredientDeletedSync => 'Ingredient deleted (will sync when you\'re online)';
+  String get ingredientDeletedSync =>
+      'Ingredient deleted (will sync when you\'re online)';
   @override
   String get ingredientDeleted => 'Ingredient deleted!';
   @override
@@ -1729,7 +1860,8 @@ class StrEn implements Str {
   @override
   String otpExpiresInClock(String t) => '⏰ The OTP expires in $t';
   @override
-  String googleSignInFailedDetail(String e) => 'Google sign-in failed. Please try again. ($e)';
+  String googleSignInFailedDetail(String e) =>
+      'Google sign-in failed. Please try again. ($e)';
   @override
   String navigateFailed(String e) => 'Navigation failed: $e';
   @override
@@ -1747,21 +1879,26 @@ class StrEn implements Str {
   @override
   String minutesSpaced(Object? n) => ' $n min';
   @override
-  String categoryBlurb(String name) => 'The best recipes for the $name category.';
+  String categoryBlurb(String name) =>
+      'The best recipes for the $name category.';
   @override
   String greeting(String name) => 'Hello, $name! ';
   @override
-  String deleteIngredientBody(String name) => 'Are you sure you want to delete \'$name\' from your fridge?';
+  String deleteIngredientBody(String name) =>
+      'Are you sure you want to delete \'$name\' from your fridge?';
   @override
   String stockLabel(Object? n) => 'Stock: $n';
   @override
-  String ingredientsAddedToFridge(Object? n) => '$n ingredient(s) added to the fridge';
+  String ingredientsAddedToFridge(Object? n) =>
+      '$n ingredient(s) added to the fridge';
   @override
   String noResultsFor(String q) => 'No results for "$q"';
   @override
-  String newIngredientNote(String name, String category) => 'New ingredient: "$name" will be saved as $category.';
+  String newIngredientNote(String name, String category) =>
+      'New ingredient: "$name" will be saved as $category.';
   @override
-  String willSaveWhenOnline(Object? n) => '$n ingredient(s) will be saved to the fridge when you\'re online';
+  String willSaveWhenOnline(Object? n) =>
+      '$n ingredient(s) will be saved to the fridge when you\'re online';
   @override
   String savedNOfM(Object? ok, Object? n) => '$ok of $n ingredient(s) saved.';
   @override
@@ -1771,7 +1908,8 @@ class StrEn implements Str {
   @override
   String sendOtpIn(Object? s) => 'Send OTP (${s}s)';
   @override
-  String otpValidAbout(String base, Object? minutes) => '$base The code is valid for about $minutes minutes.';
+  String otpValidAbout(String base, Object? minutes) =>
+      '$base The code is valid for about $minutes minutes.';
   @override
   String safeForAllergy(Object? x) => 'Safe for allergy: $x';
   @override
@@ -1786,7 +1924,6 @@ class StrEn implements Str {
   String lessThanDays(int n) => '< $n days';
   @override
   String quantityOf(Object? name) => 'Quantity of $name';
-
 }
 
 /// `context.s.logout` - always the language the app is showing now, and

@@ -36,7 +36,8 @@ class AppInfoChannel {
   /// temperature) for the periodic pulse. Null when the platform has none.
   static Future<Map<String, dynamic>?> liveStats() async {
     try {
-      final raw = await _channel.invokeMethod<Map<Object?, Object?>>('liveStats');
+      final raw =
+          await _channel.invokeMethod<Map<Object?, Object?>>('liveStats');
       if (raw == null) return null;
       return raw.map((k, v) => MapEntry(k.toString(), v));
     } catch (_) {

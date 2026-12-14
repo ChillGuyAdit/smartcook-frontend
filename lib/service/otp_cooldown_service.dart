@@ -9,8 +9,7 @@ class OtpCooldownService {
   static Future<void> setCooldown(String key, int seconds) async {
     if (seconds <= 0) return;
     final prefs = await SharedPreferences.getInstance();
-    final nextSendAt =
-        DateTime.now().millisecondsSinceEpoch + seconds * 1000;
+    final nextSendAt = DateTime.now().millisecondsSinceEpoch + seconds * 1000;
     await prefs.setInt('$_cooldownPrefix$key', nextSendAt);
   }
 
@@ -32,8 +31,7 @@ class OtpCooldownService {
   static Future<void> setExpiry(String key, int seconds) async {
     if (seconds <= 0) return;
     final prefs = await SharedPreferences.getInstance();
-    final expiresAt =
-        DateTime.now().millisecondsSinceEpoch + seconds * 1000;
+    final expiresAt = DateTime.now().millisecondsSinceEpoch + seconds * 1000;
     await prefs.setInt('$_expiryPrefix$key', expiresAt);
   }
 
@@ -59,4 +57,3 @@ class OtpCooldownService {
     return '$m:$s';
   }
 }
-

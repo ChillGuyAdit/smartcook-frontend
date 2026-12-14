@@ -91,10 +91,11 @@ class _SearchPageState extends State<SearchPage> {
             results.map((e) => Map<String, dynamic>.from(e as Map)).toList();
         final key = 'search_${_norm(q)}${_useGlobalSearch ? "_global" : ""}';
         await OfflineCacheService.saveRecipeList(key, list);
-        if (mounted) setState(() {
-          _results = list;
-          _isOfflineFallback = false;
-        });
+        if (mounted)
+          setState(() {
+            _results = list;
+            _isOfflineFallback = false;
+          });
       }
     }
   }
@@ -130,10 +131,11 @@ class _SearchPageState extends State<SearchPage> {
       await OfflineCacheService.saveRecipeList(key, list);
       await OfflineCacheService.addRecentQuery(query);
       await _loadRecents();
-      if (mounted) setState(() {
-        _results = list;
-        _loading = false;
-      });
+      if (mounted)
+        setState(() {
+          _results = list;
+          _loading = false;
+        });
     } else {
       final res = await ApiService.get(
         '/api/recipes/ai-search',
@@ -168,10 +170,11 @@ class _SearchPageState extends State<SearchPage> {
       await OfflineCacheService.addRecentQuery(query);
       await _loadRecents();
 
-      if (mounted) setState(() {
-        _results = list;
-        _loading = false;
-      });
+      if (mounted)
+        setState(() {
+          _results = list;
+          _loading = false;
+        });
     }
   }
 
@@ -228,9 +231,10 @@ class _SearchPageState extends State<SearchPage> {
                           Switch(
                             value: _useGlobalSearch,
                             onChanged: (v) {
-                              if (mounted) setState(() {
-                                _useGlobalSearch = v;
-                              });
+                              if (mounted)
+                                setState(() {
+                                  _useGlobalSearch = v;
+                                });
                               if (_controller.text.trim().isNotEmpty) {
                                 _backgroundRefreshExisting(
                                     _controller.text.trim());
@@ -247,8 +251,7 @@ class _SearchPageState extends State<SearchPage> {
                       child: Text(
                         context.s.globalModeNote,
                         style: TextStyle(
-                            fontSize: 11,
-                            color: context.colors.textSecondary),
+                            fontSize: 11, color: context.colors.textSecondary),
                       ),
                     ),
                 ],
@@ -261,8 +264,8 @@ class _SearchPageState extends State<SearchPage> {
                       ? Center(
                           child: Text(
                             context.s.noResultsFor(_query),
-                            style: TextStyle(
-                                color: context.colors.textSecondary),
+                            style:
+                                TextStyle(color: context.colors.textSecondary),
                           ),
                         )
                       : _results.isEmpty
@@ -311,8 +314,8 @@ class _SearchPageState extends State<SearchPage> {
                                     title: Text(title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis),
-                                    subtitle:
-                                        Text(context.s.recipeMeta(cal, prep + cook)),
+                                    subtitle: Text(
+                                        context.s.recipeMeta(cal, prep + cook)),
                                     trailing: const Icon(
                                         Icons.arrow_forward_ios,
                                         size: 16),
@@ -391,8 +394,8 @@ class _SearchPageState extends State<SearchPage> {
             padding: const EdgeInsets.only(top: 16),
             child: Text(
               context.s.showingCache,
-              style: TextStyle(
-                  color: context.colors.textDisabled, fontSize: 12),
+              style:
+                  TextStyle(color: context.colors.textDisabled, fontSize: 12),
             ),
           ),
       ],

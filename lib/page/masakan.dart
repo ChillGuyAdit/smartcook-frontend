@@ -76,18 +76,56 @@ class _MasakanPageState extends State<MasakanPage> {
     if (res.success && res.data != null) {
       final r = res.data as Map<String, dynamic>;
       await OfflineCacheService.saveRecipe(r);
-      if (mounted) setState(() {
-        _displayTitle = r['title']?.toString() ?? 'Resep';
-        _displayImage = r['image_url']?.toString() ?? 'image/soup.png';
-        final cal = r['nutrition_info'] is Map
-            ? (r['nutrition_info'] as Map)['calories']?.toString()
-            : '0';
-        _displayCalories = '${cal} Kal';
-        final prep = r['prep_time'] ?? 0;
-        final cook = r['cook_time'] ?? 0;
-        _displayTime = '${prep + cook}m';
-        _ingredients = (r['ingredients'] as List?)
-                ?.map((e) {
+      if (mounted)
+        setState(() {
+          _displayTitle = r['title']?.toString() ?? 'Resep';
+          _displayImage = r['image_url']?.toString() ?? 'image/soup.png';
+          final cal = r['nutrition_info'] is Map
+              ? (r['nutrition_info'] as Map)['calories']?.toString()
+              : '0';
+          _displayCalories = '${cal} Kal';
+          final prep = r['prep_time'] ?? 0;
+          final cook = r['cook_time'] ?? 0;
+          _displayTime = '${prep + cook}m';
+          _ingredients = (r['ingredients'] as List?)?.map((e) {
+                if (e is Map) {
+                  final m = Map<String, dynamic>.from(e);
+                  m['in_fridge'] = e['in_fridge'] == true;
+                  return m;
+                }
+                return <String, dynamic>{
+                  'name': e.toString(),
+                  'in_fridge': false,
+                };
+              }).toList() ??
+              [];
+          _steps = (r['steps'] as List?)?.map((e) {
+                if (e is String) return e;
+                if (e is Map)
+                  return (e['instruction'] ?? e['text'] ?? '').toString();
+                return e.toString();
+              }).toList() ??
+              [];
+          _loading = false;
+        });
+    } else {
+      // Offline fallback: coba load dari cache device
+      final cached = widget.recipeId != null
+          ? await OfflineCacheService.getRecipeById(widget.recipeId!)
+          : null;
+      if (cached != null) {
+        if (mounted)
+          setState(() {
+            _displayTitle = cached['title']?.toString() ?? 'Resep';
+            _displayImage = cached['image_url']?.toString() ?? 'image/soup.png';
+            final cal = cached['nutrition_info'] is Map
+                ? (cached['nutrition_info'] as Map)['calories']?.toString()
+                : '0';
+            _displayCalories = '${cal} Kal';
+            final prep = cached['prep_time'] ?? 0;
+            final cook = cached['cook_time'] ?? 0;
+            _displayTime = '${prep + cook}m';
+            _ingredients = (cached['ingredients'] as List?)?.map((e) {
                   if (e is Map) {
                     final m = Map<String, dynamic>.from(e);
                     m['in_fridge'] = e['in_fridge'] == true;
@@ -97,61 +135,18 @@ class _MasakanPageState extends State<MasakanPage> {
                     'name': e.toString(),
                     'in_fridge': false,
                   };
-                })
-                .toList() ??
-            [];
-        _steps = (r['steps'] as List?)
-                ?.map((e) {
+                }).toList() ??
+                [];
+            _steps = (cached['steps'] as List?)?.map((e) {
                   if (e is String) return e;
-                  if (e is Map) return (e['instruction'] ?? e['text'] ?? '').toString();
+                  if (e is Map) {
+                    return (e['instruction'] ?? e['text'] ?? '').toString();
+                  }
                   return e.toString();
-                })
-                .toList() ??
-            [];
-        _loading = false;
-      });
-    } else {
-      // Offline fallback: coba load dari cache device
-      final cached = widget.recipeId != null
-          ? await OfflineCacheService.getRecipeById(widget.recipeId!)
-          : null;
-      if (cached != null) {
-        if (mounted) setState(() {
-          _displayTitle = cached['title']?.toString() ?? 'Resep';
-          _displayImage = cached['image_url']?.toString() ?? 'image/soup.png';
-          final cal = cached['nutrition_info'] is Map
-              ? (cached['nutrition_info'] as Map)['calories']?.toString()
-              : '0';
-          _displayCalories = '${cal} Kal';
-          final prep = cached['prep_time'] ?? 0;
-          final cook = cached['cook_time'] ?? 0;
-          _displayTime = '${prep + cook}m';
-          _ingredients = (cached['ingredients'] as List?)
-                  ?.map((e) {
-                    if (e is Map) {
-                      final m = Map<String, dynamic>.from(e);
-                      m['in_fridge'] = e['in_fridge'] == true;
-                      return m;
-                    }
-                    return <String, dynamic>{
-                      'name': e.toString(),
-                      'in_fridge': false,
-                    };
-                  })
-                  .toList() ??
-              [];
-          _steps = (cached['steps'] as List?)
-                  ?.map((e) {
-                    if (e is String) return e;
-                    if (e is Map) {
-                      return (e['instruction'] ?? e['text'] ?? '').toString();
-                    }
-                    return e.toString();
-                  })
-                  .toList() ??
-              [];
-          _loading = false;
-        });
+                }).toList() ??
+                [];
+            _loading = false;
+          });
         return;
       }
 
@@ -204,8 +199,9 @@ class _MasakanPageState extends State<MasakanPage> {
       setState(() => isSaved = !isSaved);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                isSaved ? context.s.recipeSavedShort : context.s.recipeRemoved)),
+            content: Text(isSaved
+                ? context.s.recipeSavedShort
+                : context.s.recipeRemoved)),
       );
       return;
     }
@@ -346,7 +342,8 @@ class _MasakanPageState extends State<MasakanPage> {
     final title = _displayTitle.trim();
     final isLongTitle = title.length > 32;
     final isVeryLongTitle = title.length > 48;
-    final headerHeight = isVeryLongTitle ? 380.0 : (isLongTitle ? 350.0 : 320.0);
+    final headerHeight =
+        isVeryLongTitle ? 380.0 : (isLongTitle ? 350.0 : 320.0);
     final titleFontSize = isVeryLongTitle ? 20.0 : (isLongTitle ? 22.0 : 26.0);
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -475,8 +472,7 @@ class _MasakanPageState extends State<MasakanPage> {
                                     Border.all(color: Colors.white, width: 3),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black
-                                        .withValues(alpha: 0.2),
+                                    color: Colors.black.withValues(alpha: 0.2),
                                     blurRadius: 10,
                                     offset: const Offset(0, 5),
                                   )
@@ -538,8 +534,7 @@ class _MasakanPageState extends State<MasakanPage> {
                                   padding: const EdgeInsets.all(12),
                                   child: Text(context.s.noIngredientData,
                                       style: TextStyle(
-                                          color:
-                                              context.colors.textSecondary)),
+                                          color: context.colors.textSecondary)),
                                 )
                               ]
                             : _ingredients.map((bahan) {
@@ -563,8 +558,8 @@ class _MasakanPageState extends State<MasakanPage> {
                                           text,
                                           style: TextStyle(
                                               fontSize: 14,
-                                              color: context
-                                                  .colors.textPrimary),
+                                              color:
+                                                  context.colors.textPrimary),
                                         ),
                                       ),
                                       Icon(
@@ -590,8 +585,7 @@ class _MasakanPageState extends State<MasakanPage> {
                           if (widget.recipeId == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                  content:
-                                      Text(context.s.recipeNoValidId)),
+                                  content: Text(context.s.recipeNoValidId)),
                             );
                             return;
                           }
@@ -601,13 +595,14 @@ class _MasakanPageState extends State<MasakanPage> {
                           );
                           if (!mounted) return;
                           if (res.success) {
-                            final createdCount = res.data is Map<String, dynamic>
-                                ? (res.data['createdCount'] ?? 0) as int
-                                : 0;
+                            final createdCount =
+                                res.data is Map<String, dynamic>
+                                    ? (res.data['createdCount'] ?? 0) as int
+                                    : 0;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(
-                                    currentStrings.ingredientsAddedToFridge(createdCount)),
+                                content: Text(currentStrings
+                                    .ingredientsAddedToFridge(createdCount)),
                               ),
                             );
                             await _loadRecipe();
@@ -859,8 +854,8 @@ class _MasakanPageState extends State<MasakanPage> {
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-            color: Colors.white.withValues(alpha: 0.3), width: 1),
+        border:
+            Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -912,8 +907,7 @@ class _MasakanPageState extends State<MasakanPage> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4CAF50)
-                            .withValues(alpha: 0.9),
+                        color: const Color(0xFF4CAF50).withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -954,8 +948,8 @@ class _MasakanPageState extends State<MasakanPage> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _buildTag(context.s.safeForDiabetes, const Color(0xFFE8F5E9),
-                          const Color(0xFF2E7D32)),
+                      _buildTag(context.s.safeForDiabetes,
+                          const Color(0xFFE8F5E9), const Color(0xFF2E7D32)),
                       _buildTag(context.s.nutFree, const Color(0xFFFFF3E0),
                           const Color(0xFFE65100)),
                       _buildTag(context.s.useBlender, const Color(0xFFE3F2FD),

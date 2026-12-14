@@ -8,8 +8,7 @@ import 'app_theme_colors.dart';
 /// of places, which reads badly on a dark background. These scale with the
 /// theme instead, so a card keeps the same perceived elevation in both modes.
 extension AppShadows on BuildContext {
-  AppThemeColors get _palette =>
-      Theme.of(this).extension<AppThemeColors>()!;
+  AppThemeColors get _palette => Theme.of(this).extension<AppThemeColors>()!;
 
   List<BoxShadow> get cardShadow => [
         BoxShadow(

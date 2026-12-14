@@ -42,10 +42,11 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
     const key = 'profile_email';
     final cooldown = await OtpCooldownService.getRemainingCooldown(key);
     final expiry = await OtpCooldownService.getRemainingExpiry(key);
-    if (mounted) setState(() {
-      _otpCooldownSeconds = cooldown;
-      _expirySeconds = expiry;
-    });
+    if (mounted)
+      setState(() {
+        _otpCooldownSeconds = cooldown;
+        _expirySeconds = expiry;
+      });
     _otpTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
@@ -97,9 +98,7 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
     setState(() => _loadingSend = false);
 
     String baseMessage = res.message ??
-        (res.success
-            ? context.s.otpSentToEmail
-            : context.s.sendOtpFailed);
+        (res.success ? context.s.otpSentToEmail : context.s.sendOtpFailed);
 
     const key = 'profile_email';
 
@@ -108,8 +107,7 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
       final expiresSec = data['expires_in_seconds'];
       if (expiresSec is num && expiresSec > 0) {
         final minutes = (expiresSec / 60).ceil();
-        baseMessage =
-            context.s.otpValidAbout(baseMessage, minutes);
+        baseMessage = context.s.otpValidAbout(baseMessage, minutes);
         await OtpCooldownService.setExpiry(key, expiresSec.toInt());
         if (mounted) setState(() => _expirySeconds = expiresSec.toInt());
       }
@@ -206,14 +204,15 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
                     child: TextFormField(
                       controller: _otpController,
                       keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                          labelText: context.s.otpCodeField),
+                      decoration:
+                          InputDecoration(labelText: context.s.otpCodeField),
                     ),
                   ),
                   SizedBox(width: 12 * scale),
                   ElevatedButton(
-                    onPressed:
-                        _loadingSend || _otpCooldownSeconds > 0 ? null : _sendOtp,
+                    onPressed: _loadingSend || _otpCooldownSeconds > 0
+                        ? null
+                        : _sendOtp,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColor().utama,
                     ),
@@ -238,7 +237,8 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
                 SizedBox(height: 8 * scale),
                 if (_expirySeconds > 0)
                   Text(
-                    context.s.otpExpiresInClock(OtpCooldownService.formatSeconds(_expirySeconds)),
+                    context.s.otpExpiresInClock(
+                        OtpCooldownService.formatSeconds(_expirySeconds)),
                     style: TextStyle(
                       fontSize: 12 * scale,
                       color: Colors.grey[700],
@@ -273,4 +273,3 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
     );
   }
 }
-

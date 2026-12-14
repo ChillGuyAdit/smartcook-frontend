@@ -40,10 +40,9 @@ class _Release {
     final headline = (j['headline'] as String?)?.trim() ??
         (j['notes'] as String?)?.trim() ??
         '';
-    final sections = (j['sections'] as List?)
-            ?.whereType<Map<String, dynamic>>()
-            .toList() ??
-        const <Map<String, dynamic>>[];
+    final sections =
+        (j['sections'] as List?)?.whereType<Map<String, dynamic>>().toList() ??
+            const <Map<String, dynamic>>[];
     final newBullets = <String>[];
     final fixBullets = <String>[];
     for (final s in sections) {
@@ -78,7 +77,7 @@ class _Release {
     // Same Android-versionCode fallback as the update checker: the
     // manifest's monotonic `build` is not the number the device reports,
     // so we use `androidVersionCode` (falling back to `build`) to decide
-  // what is actually newer than the installed app.
+    // what is actually newer than the installed app.
     final androidVersionCode =
         (j['androidVersionCode'] as num?)?.toInt() ?? buildNumber;
     return _Release(
@@ -205,7 +204,10 @@ Future<List<_Release>> _fetchHistory() async {
     final data = await AppUpdateFetcher.fetchVersion(0);
     final raw = data['history'];
     if (raw is! List) return const [];
-    return raw.whereType<Map<String, dynamic>>().map(_Release.fromJson).toList();
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(_Release.fromJson)
+        .toList();
   } catch (_) {
     return const [];
   }

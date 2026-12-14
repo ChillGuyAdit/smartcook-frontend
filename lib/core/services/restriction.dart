@@ -10,7 +10,8 @@ class Restriction {
   static const String accountCode = 'ACCOUNT_SUSPENDED';
 
   static void Function(
-      String code, String message, String reason, int? remainingSeconds)? handler;
+          String code, String message, String reason, int? remainingSeconds)?
+      handler;
   static String? _shown;
 
   static bool isRestriction(String? code) =>

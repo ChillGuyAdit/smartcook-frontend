@@ -60,10 +60,11 @@ class _SavePageState extends State<SavePage> {
     } else {
       // Jika gagal (kemungkinan offline), coba baca dari cache lokal
       final cached = await OfflineCacheService.getLocalFavoriteRecipes();
-      if (mounted) setState(() {
-        _savedRecipes = cached;
-        _isLoading = false;
-      });
+      if (mounted)
+        setState(() {
+          _savedRecipes = cached;
+          _isLoading = false;
+        });
       if (OfflineManager.isOffline.value && cached.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -212,8 +213,8 @@ class _SavePageState extends State<SavePage> {
             // Icon Panah
             Container(
               padding: const EdgeInsets.only(left: 8),
-child: Icon(Icons.arrow_forward_ios_rounded,
-                size: 16, color: context.colors.textDisabled),
+              child: Icon(Icons.arrow_forward_ios_rounded,
+                  size: 16, color: context.colors.textDisabled),
             ),
           ],
         ),

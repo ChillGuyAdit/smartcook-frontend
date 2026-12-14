@@ -109,7 +109,8 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
       return;
     }
 
-    if (mounted) setState(() => _error = res.message ?? context.s.sendOtpFailed);
+    if (mounted)
+      setState(() => _error = res.message ?? context.s.sendOtpFailed);
   }
 
   Future<void> _confirmAndDelete() async {
@@ -136,10 +137,11 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
       return;
     }
 
-    if (mounted) setState(() {
-      _deleting = false;
-      _error = res.message ?? context.s.codeWrongOrExpired;
-    });
+    if (mounted)
+      setState(() {
+        _deleting = false;
+        _error = res.message ?? context.s.codeWrongOrExpired;
+      });
   }
 
   @override
@@ -184,7 +186,6 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
             ),
           ),
           const SizedBox(height: 24),
-
           if (!_stepTwoDone) ...[
             Text(
               s.deleteConfirmBody,

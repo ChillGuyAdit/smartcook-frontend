@@ -7,13 +7,19 @@ import 'package:smartcook/service/api_service.dart';
 import 'package:smartcook/service/fridge_repository.dart';
 import 'package:smartcook/service/offline_cache_service.dart';
 import 'package:smartcook/service/offline_manager.dart';
+import 'package:smartcook/service/photo_service.dart';
 
 /// State of the fridge page (GetX): the list, loading and error flags, search
 /// and filters, and the CRUD calls. The page only draws what is here.
 class FridgeController extends GetxController {
-  FridgeController({this.repository = const FridgeRepository(), this.onError});
+  FridgeController({
+    this.repository = const FridgeRepository(),
+    this.onError,
+    PhotoService? photoService,
+  }) : photos = photoService ?? PhotoService();
 
   final FridgeRepository repository;
+  final PhotoService photos;
 
   /// Shows a message to the user (the page passes a SnackBar).
   final void Function(String? message)? onError;
@@ -33,10 +39,17 @@ class FridgeController extends GetxController {
   final pendingIds = <String>{}.obs;
   final Map<String, Timer> _timers = {};
 
+  /// Foto bahan: id bahan -> path berkas di perangkat.
+  final photoPaths = <String, String>{}.obs;
+
+  /// Bahan yang fotonya sedang diproses (menampilkan indikator).
+  final busyPhotoIds = <String>{}.obs;
+
   @override
   void onInit() {
     super.onInit();
     load();
+    loadPhotos();
   }
 
   @override
@@ -47,6 +60,36 @@ class FridgeController extends GetxController {
       commitDelete(id);
     }
     super.onClose();
+  }
+
+  Future<void> loadPhotos() async {
+    try {
+      final found = await photos.load();
+      if (isClosed) return;
+      photoPaths.assignAll(found);
+    } catch (_) {
+      // Foto hanya pelengkap; daftar tetap tampil tanpanya.
+    }
+  }
+
+  /// Mengambil foto untuk [id]. Hasilnya dikembalikan agar halaman memilih
+  /// pesan yang tepat (izin ditolak, dibatalkan, gagal).
+  Future<PhotoResult> attachPhoto(String id, PhotoSource source) async {
+    busyPhotoIds.add(id);
+    try {
+      final result = await photos.capture(id, source);
+      if (!isClosed && result is PhotoSaved) {
+        photoPaths[id] = result.photo.path;
+      }
+      return result;
+    } finally {
+      busyPhotoIds.remove(id);
+    }
+  }
+
+  Future<void> removePhoto(String id) async {
+    await photos.remove(id);
+    photoPaths.remove(id);
   }
 
   Future<void> load({bool silent = false}) async {

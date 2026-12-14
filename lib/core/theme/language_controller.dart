@@ -68,6 +68,5 @@ class LanguageController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> toggle() =>
-      set(Locale(isIndonesian ? 'en' : 'id'));
+  Future<void> toggle() => set(Locale(isIndonesian ? 'en' : 'id'));
 }

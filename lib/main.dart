@@ -52,12 +52,11 @@ void _showRestricted(
   }
   nav.pushAndRemoveUntil(
     MaterialPageRoute<void>(
-      builder: (_) =>
-          RestrictedPage(
-              code: code,
-              message: message,
-              reason: reason,
-              remainingSeconds: remainingSeconds),
+      builder: (_) => RestrictedPage(
+          code: code,
+          message: message,
+          reason: reason,
+          remainingSeconds: remainingSeconds),
     ),
     (route) => false,
   );

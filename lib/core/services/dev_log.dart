@@ -111,8 +111,7 @@ class DevLog {
       var id = prefs.getString(_kInstallId);
       if (id == null || id.isEmpty) {
         final rand = Random.secure();
-        final bytes =
-            List<int>.generate(16, (_) => rand.nextInt(256));
+        final bytes = List<int>.generate(16, (_) => rand.nextInt(256));
         id = base64Url.encode(bytes).replaceAll('=', '');
         await prefs.setString(_kInstallId, id);
       }
@@ -221,14 +220,17 @@ class DevLog {
           final v = info[key];
           if (v is String && v.isNotEmpty) out[dst] = v;
         }
+
         void putInt(String key, String dst) {
           final v = info[key];
           if (v is int) out[dst] = v;
         }
+
         void putBool(String key, String dst) {
           final v = info[key];
           if (v is bool) out[dst] = v;
         }
+
         void putList(String key, String dst) {
           final v = info[key];
           if (v is List) out[dst] = v.cast<String>().take(8).toList();
@@ -256,9 +258,15 @@ class DevLog {
         put('installer', _kInstaller);
         put('installerPackage', _kInstallerPackage);
         final first = info['firstInstallTime'];
-        if (first is int && first > 0) out[_kFirstInstall] = DateTime.fromMillisecondsSinceEpoch(first).toUtc().toIso8601String();
+        if (first is int && first > 0)
+          out[_kFirstInstall] = DateTime.fromMillisecondsSinceEpoch(first)
+              .toUtc()
+              .toIso8601String();
         final last = info['lastUpdateTime'];
-        if (last is int && last > 0) out[_kLastUpdate] = DateTime.fromMillisecondsSinceEpoch(last).toUtc().toIso8601String();
+        if (last is int && last > 0)
+          out[_kLastUpdate] = DateTime.fromMillisecondsSinceEpoch(last)
+              .toUtc()
+              .toIso8601String();
         putInt('targetSdk', _kTargetSdk);
         putInt('minSdk', _kMinSdk);
         put('timezone', _kTimezone);
@@ -302,9 +310,7 @@ class DevLog {
     try {
       _queue.clear();
       final ctx = await _context();
-      final enriched = batch
-          .map((e) => {...ctx, ...e})
-          .toList(growable: false);
+      final enriched = batch.map((e) => {...ctx, ...e}).toList(growable: false);
 
       final dio = Dio(BaseOptions(
         baseUrl: ApiConfig.baseUrl,

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../models/fridge_photo.dart';
 import '../models/meal_plan.dart';
 
 /// SQLite store for the offline copy of recipes and the fridge.
@@ -14,12 +15,13 @@ class LocalDatabase {
   LocalDatabase._();
 
   static const _dbName = 'smartcook_cache.db';
-  static const _dbVersion = 2;
+  static const _dbVersion = 3;
 
   static const tRecipes = 'recipes';
   static const tRecipeLists = 'recipe_lists';
   static const tFridge = 'fridge_items';
   static const tMealPlans = 'meal_plans';
+  static const tFridgePhotos = 'fridge_photos';
 
   static Database? _db;
   static Future<Database>? _opening;
@@ -61,9 +63,11 @@ class LocalDatabase {
             updated_at INTEGER NOT NULL
           )''');
         await _createMealPlans(db);
+        await _createFridgePhotos(db);
       },
       onUpgrade: (db, oldVersion, _) async {
         if (oldVersion < 2) await _createMealPlans(db);
+        if (oldVersion < 3) await _createFridgePhotos(db);
       },
     );
     _db = db;
@@ -83,6 +87,41 @@ class LocalDatabase {
         created_at INTEGER NOT NULL,
         UNIQUE (day, recipe_id)
       )''');
+  }
+
+  static Future<void> _createFridgePhotos(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE $tFridgePhotos (
+        item_id TEXT PRIMARY KEY,
+        path TEXT NOT NULL,
+        source TEXT NOT NULL,
+        taken_at INTEGER NOT NULL
+      )''');
+  }
+
+  // ---------- foto bahan ----------
+
+  static Future<void> saveFridgePhoto(FridgePhoto photo) async {
+    final db = await instance;
+    await db.insert(tFridgePhotos, photo.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  static Future<FridgePhoto?> fridgePhoto(String itemId) async {
+    final db = await instance;
+    final rows = await db.query(tFridgePhotos,
+        where: 'item_id = ?', whereArgs: [itemId], limit: 1);
+    return rows.isEmpty ? null : FridgePhoto.fromMap(rows.first);
+  }
+
+  static Future<List<FridgePhoto>> fridgePhotos() async {
+    final db = await instance;
+    return (await db.query(tFridgePhotos)).map(FridgePhoto.fromMap).toList();
+  }
+
+  static Future<void> deleteFridgePhoto(String itemId) async {
+    final db = await instance;
+    await db.delete(tFridgePhotos, where: 'item_id = ?', whereArgs: [itemId]);
   }
 
   @visibleForTesting
@@ -167,7 +206,8 @@ class LocalDatabase {
   /// Case-insensitive title search over every cached recipe.
   static Future<List<Map<String, dynamic>>> searchRecipes(String query) async {
     final db = await instance;
-    final like = '%${query.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
+    final like =
+        '%${query.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
     final rows = await db.query(tRecipes,
         columns: ['json'],
         where: "title LIKE ? ESCAPE '\\'",
@@ -204,7 +244,8 @@ class LocalDatabase {
 
   static Future<List<Map<String, dynamic>>> fridge() async {
     final db = await instance;
-    final rows = await db.query(tFridge, columns: ['json'], orderBy: 'position');
+    final rows =
+        await db.query(tFridge, columns: ['json'], orderBy: 'position');
     return _decodeAll(rows);
   }
 
@@ -265,7 +306,8 @@ class LocalDatabase {
     }
   }
 
-  static List<Map<String, dynamic>> _decodeAll(List<Map<String, Object?>> rows) {
+  static List<Map<String, dynamic>> _decodeAll(
+      List<Map<String, Object?>> rows) {
     final out = <Map<String, dynamic>>[];
     for (final r in rows) {
       final m = _decode(r['json'] as String);

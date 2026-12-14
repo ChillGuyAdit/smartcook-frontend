@@ -13,7 +13,8 @@ class FaqItem {
   factory FaqItem.fromJson(Map<String, dynamic> json, bool isEnglish) {
     // Both languages ship with every item; pick by device language and fall
     // back to Indonesian if a translation is ever empty.
-    final q = isEnglish ? (json['question_en'] ?? '') : (json['question'] ?? '');
+    final q =
+        isEnglish ? (json['question_en'] ?? '') : (json['question'] ?? '');
     final a = isEnglish ? (json['answer_en'] ?? '') : (json['answer'] ?? '');
     return FaqItem(
       question: (q.isNotEmpty ? q : json['question'] ?? '').toString(),

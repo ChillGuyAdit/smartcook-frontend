@@ -57,7 +57,8 @@ class DevLogCrypto {
     final ephPub = (await eph.extractPublicKey()).bytes;
     final shared = await _x25519.sharedSecretKey(
       keyPair: eph,
-      remotePublicKey: SimplePublicKey(_unb64u(keyB64), type: KeyPairType.x25519),
+      remotePublicKey:
+          SimplePublicKey(_unb64u(keyB64), type: KeyPairType.x25519),
     );
     // Same derivation as the server: salt = ephemeral public key.
     final aesKey = await _hkdf.deriveKey(

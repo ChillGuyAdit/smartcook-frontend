@@ -52,7 +52,8 @@ class _RestartDownload implements Exception {
 ///   the user closed the installer.
 /// * Verifies SHA-256 before the file is handed to Android.
 class ApkDownloader {
-  ApkDownloader({Dio? dio, this.retryDelays = _defaultDelays}) : _dio = dio ?? Dio();
+  ApkDownloader({Dio? dio, this.retryDelays = _defaultDelays})
+      : _dio = dio ?? Dio();
 
   final Dio _dio;
 
@@ -194,7 +195,8 @@ class ApkDownloader {
     final length = int.tryParse(header ?? '') ?? -1;
     final total = length < 0 ? -1 : start + length;
 
-    final sink = part.openWrite(mode: resumed ? FileMode.append : FileMode.write);
+    final sink =
+        part.openWrite(mode: resumed ? FileMode.append : FileMode.write);
     var received = start;
     try {
       await for (final chunk in response.data!.stream) {

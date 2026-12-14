@@ -25,7 +25,8 @@ class NetImage extends StatelessWidget {
     // Decode near display size instead of full resolution: a 75px thumbnail
     // does not need a multi-megapixel bitmap in memory.
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final cacheW = (width != null && width!.isFinite) ? (width! * dpr).round() : null;
+    final cacheW =
+        (width != null && width!.isFinite) ? (width! * dpr).round() : null;
     return CachedNetworkImage(
       imageUrl: url,
       width: width,

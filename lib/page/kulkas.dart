@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:smartcook/service/api_service.dart';
 import '../controllers/fridge_controller.dart';
 import '../models/fridge_item.dart';
 import '../service/fridge_repository.dart';
+import '../service/photo_service.dart';
 import '../core/theme/app_theme_colors.dart';
 import '../core/theme/shadows.dart';
 import 'reusable/fridge_details_fields.dart';
@@ -910,6 +912,136 @@ class _KulkasPageState extends State<KulkasPage> {
     );
   }
 
+  Widget _buildPhotoBox(FridgeItem item, bool isExpired, Color expiredIconBg) {
+    final id = item.id;
+    final path = id == null ? null : _c.photoPaths[id];
+    final busy = id != null && _c.busyPhotoIds.contains(id);
+    final iconColor = isExpired ? Colors.red : _themeColors[1];
+    return Semantics(
+      button: true,
+      label: context.s.photoTitle,
+      child: InkWell(
+        key: ValueKey('photo-${item.id}'),
+        borderRadius: BorderRadius.circular(15),
+        onTap: id == null || busy ? null : () => _showPhotoSheet(item),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              height: 60,
+              width: 60,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: isExpired
+                    ? expiredIconBg
+                    : _themeColors[0].withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: busy
+                  ? const Center(
+                      child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2.5)))
+                  : path == null
+                      ? Icon(Icons.kitchen_rounded, color: iconColor, size: 30)
+                      : Image.file(File(path),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Icon(
+                              Icons.kitchen_rounded,
+                              color: iconColor,
+                              size: 30)),
+            ),
+            Positioned(
+              right: -4,
+              bottom: -4,
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: _themeColors[1],
+                  shape: BoxShape.circle,
+                  border: Border.all(color: context.colors.surface, width: 1.5),
+                ),
+                child: const Icon(Icons.photo_camera_rounded,
+                    size: 11, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showPhotoSheet(FridgeItem item) async {
+    final id = item.id;
+    if (id == null) return;
+    final s = context.s;
+    final last = await _c.photos.lastSource();
+    if (!mounted) return;
+    final hasPhoto = _c.photoPaths.containsKey(id);
+    final tiles = <PhotoSource, Widget>{
+      PhotoSource.camera: ListTile(
+        key: const ValueKey('photo-camera'),
+        leading: const Icon(Icons.photo_camera_rounded),
+        title: Text(s.takePhoto),
+        onTap: () => Navigator.pop(context, PhotoSource.camera),
+      ),
+      PhotoSource.gallery: ListTile(
+        key: const ValueKey('photo-gallery'),
+        leading: const Icon(Icons.photo_library_rounded),
+        title: Text(s.pickFromGallery),
+        onTap: () => Navigator.pop(context, PhotoSource.gallery),
+      ),
+    };
+    final order = last == PhotoSource.camera
+        ? [PhotoSource.camera, PhotoSource.gallery]
+        : [PhotoSource.gallery, PhotoSource.camera];
+    final picked = await showModalBottomSheet<Object>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text('${s.photoTitle}: ${item.name}',
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            for (final o in order) tiles[o]!,
+            if (hasPhoto)
+              ListTile(
+                key: const ValueKey('photo-remove'),
+                leading: const Icon(Icons.delete_outline_rounded,
+                    color: Colors.redAccent),
+                title: Text(s.removePhoto),
+                onTap: () => Navigator.pop(ctx, 'remove'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (picked == 'remove') {
+      await _c.removePhoto(id);
+      messenger.showSnackBar(SnackBar(content: Text(s.photoRemoved)));
+      return;
+    }
+    final result = await _c.attachPhoto(id, picked as PhotoSource);
+    if (!mounted) return;
+    final msg = switch (result) {
+      PhotoSaved() => s.photoSaved,
+      PhotoCancelled() => null,
+      PhotoDenied(source: PhotoSource.camera) => s.photoDeniedCamera,
+      PhotoDenied() => s.photoDeniedGallery,
+      PhotoUnavailable() => s.photoNoCamera,
+      PhotoFailed() => s.photoFailed,
+    };
+    if (msg != null) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
   // Desain Card List
   Widget _buildFridgeListItem(FridgeItem item) {
     // Hitung status kadaluarsa
@@ -939,19 +1071,8 @@ class _KulkasPageState extends State<KulkasPage> {
       ),
       child: Row(
         children: [
-          // Icon Kiri
-          Container(
-            height: 60,
-            width: 60,
-            decoration: BoxDecoration(
-              color: isExpired
-                  ? expiredIconBg
-                  : _themeColors[0].withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Icon(Icons.kitchen_rounded,
-                color: isExpired ? Colors.red : _themeColors[1], size: 30),
-          ),
+          // Foto bahan (atau ikon bila belum ada). Ketuk untuk kamera/galeri.
+          _buildPhotoBox(item, isExpired, expiredIconBg),
           const SizedBox(width: 16),
           // Info Bahan Tengah
           // Info Bahan Tengah

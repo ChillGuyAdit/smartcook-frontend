@@ -52,10 +52,11 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     const key = 'profile_pw';
     final cooldown = await OtpCooldownService.getRemainingCooldown(key);
     final expiry = await OtpCooldownService.getRemainingExpiry(key);
-    if (mounted) setState(() {
-      _otpCooldownSeconds = cooldown;
-      _expirySeconds = expiry;
-    });
+    if (mounted)
+      setState(() {
+        _otpCooldownSeconds = cooldown;
+        _expirySeconds = expiry;
+      });
     _otpTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
@@ -97,9 +98,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     if (!mounted) return;
     setState(() => _sendingOtp = false);
     String baseMessage = res.message ??
-        (res.success
-            ? context.s.otpSentToEmail
-            : context.s.sendOtpFailed);
+        (res.success ? context.s.otpSentToEmail : context.s.sendOtpFailed);
 
     const key = 'profile_pw';
 
@@ -108,8 +107,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       final expiresSec = data['expires_in_seconds'];
       if (expiresSec is num && expiresSec > 0) {
         final minutes = (expiresSec / 60).ceil();
-        baseMessage =
-            context.s.otpValidAbout(baseMessage, minutes);
+        baseMessage = context.s.otpValidAbout(baseMessage, minutes);
         await OtpCooldownService.setExpiry(key, expiresSec.toInt());
         if (mounted) setState(() => _expirySeconds = expiresSec.toInt());
       }
@@ -190,28 +188,28 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: ToggleButtons(
-                isSelected: [_useOtp == false, _useOtp == true],
-                onPressed: (index) {
-                  setState(() {
-                    _useOtp = index == 1;
-                  });
-                },
-                borderRadius: BorderRadius.circular(12 * scale),
-                selectedColor: AppColor().putih,
-                fillColor: AppColor().utama,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: 12 * scale, vertical: 8 * scale),
-                    child: Text(context.s.useOldPassword),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: 12 * scale, vertical: 8 * scale),
-                    child: Text(context.s.useEmailOtp),
-                  ),
-                ],
-              ),
+                  isSelected: [_useOtp == false, _useOtp == true],
+                  onPressed: (index) {
+                    setState(() {
+                      _useOtp = index == 1;
+                    });
+                  },
+                  borderRadius: BorderRadius.circular(12 * scale),
+                  selectedColor: AppColor().putih,
+                  fillColor: AppColor().utama,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 12 * scale, vertical: 8 * scale),
+                      child: Text(context.s.useOldPassword),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 12 * scale, vertical: 8 * scale),
+                      child: Text(context.s.useEmailOtp),
+                    ),
+                  ],
+                ),
               ),
               SizedBox(height: 20 * scale),
               Form(
@@ -280,7 +278,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                                   )
                                 : Text(
                                     _otpCooldownSeconds > 0
-                                        ? context.s.sendOtpIn(_otpCooldownSeconds)
+                                        ? context.s
+                                            .sendOtpIn(_otpCooldownSeconds)
                                         : context.s.sendOtp,
                                   ),
                           ),
@@ -291,7 +290,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            context.s.otpExpiresInClock(OtpCooldownService.formatSeconds(_expirySeconds)),
+                            context.s.otpExpiresInClock(
+                                OtpCooldownService.formatSeconds(
+                                    _expirySeconds)),
                             style: TextStyle(
                               fontSize: 12 * scale,
                               color: Colors.grey[700],
@@ -360,8 +361,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                         onPressed: _loading ? null : _submit,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColor().utama,
-                          padding:
-                              EdgeInsets.symmetric(vertical: 14 * scale),
+                          padding: EdgeInsets.symmetric(vertical: 14 * scale),
                         ),
                         child: _loading
                             ? const SizedBox(
@@ -385,4 +385,3 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     );
   }
 }
-
