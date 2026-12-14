@@ -197,9 +197,14 @@ if (-not $NoPush -and (Get-Command gh -ErrorAction SilentlyContinue)) {
     }
     $notesPath = Join-Path $stage 'github-release.md'
     [IO.File]::WriteAllText($notesPath, ($md -join "`n"), [Text.UTF8Encoding]::new($false))
-    gh release create "v$newName" --title "SmartCook Android $newName" --notes-file $notesPath `
-        "releases/smartcook-$fullName-arm64.apk" "releases/smartcook-$fullName-arm32.apk"
-    if ($LASTEXITCODE -ne 0) { Write-Host 'PERINGATAN: GitHub Release gagal dibuat; buat manual dengan gh release create.' -ForegroundColor Yellow }
+    # The code is mirrored to two accounts (origin has two push URLs); publish the
+    # release page on both so the APKs are downloadable from either.
+    $ghRepos = @(git remote get-url --push --all origin | ForEach-Object { $_ -replace '^.*github\.com[:/]', '' -replace '\.git$', '' } | Select-Object -Unique)
+    foreach ($repo in $ghRepos) {
+        gh release create "v$newName" --repo $repo --title "SmartCook Android $newName" --notes-file $notesPath `
+            "releases/smartcook-$fullName-arm64.apk" "releases/smartcook-$fullName-arm32.apk"
+        if ($LASTEXITCODE -ne 0) { Write-Host "PERINGATAN: GitHub Release di $repo gagal dibuat; buat manual dengan gh release create --repo $repo." -ForegroundColor Yellow }
+    }
 }
 
 Write-Host "==> Selesai: $fullName (tag app-v$fullName). Verifikasi sesuai AGENTS.md > Verifying a release."
