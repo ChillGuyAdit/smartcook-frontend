@@ -8,7 +8,7 @@ Aplikasi mobile berbasis Flutter untuk menemukan dan mengelola resep masakan den
 - **Deskripsi**: aplikasi resep masakan yang menyarankan resep dari bahan di kulkas, waktu makan, dan alergi pengguna. Data resep, kulkas, dan favorit diambil dari REST API.
 - **Cara kerja data**: `lib/service/api_service.dart` mengirim permintaan HTTP, `lib/service/recipe_repository.dart` membaca respons, dan `lib/models/recipe.dart` mengubah JSON menjadi objek Dart. Proses asinkron memakai `Future`, `async`/`await`, dan `FutureBuilder` (loading, success, error).
 - **Penyimpanan lokal**: Shared Preferences untuk pengaturan dan data kecil, SQLite (`sqflite`) untuk cache resep dan isi kulkas.
-- **Package utama**: `http`, `dio`, `shared_preferences`, `sqflite`, `cached_network_image`, `flutter_markdown`, `firebase_auth`, `google_sign_in`.
+- **Package utama**: `http`, `dio`, `get`, `shared_preferences`, `sqflite`, `image_picker`, `path_provider`, `cached_network_image`, `flutter_markdown`, `firebase_auth`, `google_sign_in`.
 - **Menjalankan**: lihat bagian *Instalasi & Setup* di bawah. Pengujian: `flutter test`.
 
 ## 📱 Tentang Aplikasi
@@ -54,6 +54,7 @@ Dashboard utama yang menampilkan:
 - Tambah/hapus bahan dengan kuantitas
 - Rekomendasi resep berdasarkan bahan di kulkas
 - Sinkronisasi dengan backend
+- **Foto bahan**: ketuk kotak foto pada kartu bahan untuk mengambil foto dari kamera atau memilih dari galeri; foto tersimpan lokal dan tetap ada setelah aplikasi ditutup (lihat bagian *Fitur Tugas UAS*)
 
 ### 📂 Categories
 - Filter resep berdasarkan kategori:
@@ -82,6 +83,27 @@ Dashboard utama yang menampilkan:
 - Google Sign-In integration
 - Forgot Password dan Reset Password
 - Onboarding flow untuk pengguna baru
+
+## 🎓 Fitur Tugas UAS
+
+Dua fitur di aplikasi ini dikerjakan untuk tugas UAS: **Info Gizi** (UAS Pemrograman Mobile) dan **Foto Bahan** (UAS Pemrograman Multiplatform). Keduanya sudah ada di branch `main`.
+
+| Mata kuliah | Fitur | Letak di aplikasi | Kode utama |
+| --- | --- | --- | --- |
+| Pemrograman Mobile | Info Gizi: halaman baru dengan named route dan data dari API | Tombol **Info Gizi** di detail resep | `lib/page/nutrition_page.dart`, `lib/models/nutrition.dart` |
+| Pemrograman Multiplatform | Foto Bahan: kamera dan galeri dengan penanganan izin, disimpan di SQLite dan SharedPreferences | Kotak foto di kartu bahan pada halaman **Kulkas** | `lib/service/photo_service.dart`, `lib/models/fridge_photo.dart`, `lib/controllers/fridge_controller.dart`, `lib/page/kulkas.dart` |
+
+### Foto Bahan (device capabilities)
+- Package `image_picker` (kamera dan galeri) dan `path_provider` (folder dokumen aplikasi).
+- Izin `CAMERA` dan `uses-feature camera required=false` ada di `android/app/src/main/AndroidManifest.xml`. Galeri memakai Android Photo Picker, jadi tidak butuh izin penyimpanan.
+- Izin kamera ditolak, perangkat tanpa kamera, pembatalan, dan kegagalan lain punya pesan sendiri; aplikasi tidak crash.
+- Foto disalin ke `<folder dokumen>/fridge_photos/`, jalurnya disimpan di tabel SQLite `fridge_photos`, dan sumber terakhir (kamera/galeri) disimpan di SharedPreferences.
+- Pengujian: `flutter test test/photo_service_test.dart`.
+
+### Teknik penyimpanan dan asinkron
+- **SQLite** (`lib/service/local_database.dart`): cache resep, isi kulkas, rencana masak, dan jalur foto bahan.
+- **SharedPreferences**: pengaturan, bahasa, hari terakhir rencana masak, dan sumber foto terakhir.
+- Proses asinkron memakai `Future`, `async`/`await`, serta `FutureBuilder`/`Obx` dengan indikator loading, hasil, dan error.
 
 ## 🔄 Alur Aplikasi
 
